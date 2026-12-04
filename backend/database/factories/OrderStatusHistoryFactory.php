@@ -1,0 +1,30 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Models\Order;
+use App\Models\OrderStatusHistory;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends Factory<OrderStatusHistory>
+ */
+class OrderStatusHistoryFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    public function definition(): array
+    {
+        return [
+            'order_id' => Order::factory()->guest(),
+            'actor_user_id' => null,
+            'from_status' => null,
+            'to_status' => 'pending',
+            'actor_type' => 'guest',
+            'changed_at' => now(),
+        ];
+    }
+}
