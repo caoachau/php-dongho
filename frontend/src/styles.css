@@ -1,18 +1,13 @@
-:root {
-  font-family: system-ui, sans-serif;
-  color: #1f2937;
-  background: #ffffff;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f7f5f0;
+  --color-ink: #1c252e;
+  --color-bronze: #80501c;
 }
 
-body {
-  margin: 0;
-}
-
-main {
-  max-width: 48rem;
-  margin: 4rem auto;
-  padding: 0 1.5rem;
+@layer base {
+  body {
+    @apply min-h-screen bg-canvas font-sans text-ink antialiased;
+  }
 }
