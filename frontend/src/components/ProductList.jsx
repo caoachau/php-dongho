@@ -1,48 +1,105 @@
+import { useId, useState } from "react";
 import { useProducts } from "../hooks/useProducts.js";
+import Button from "./ui/Button.jsx";
+import Input from "./ui/Input.jsx";
+import Select from "./ui/Select.jsx";
+
+function filterProducts(products, query, order) {
+  const keyword = query.trim().toLocaleLowerCase("vi");
+  const matches = products.filter((product) =>
+    product.name.toLocaleLowerCase("vi").includes(keyword),
+  );
+
+  if (order === "ascending") {
+    matches.sort((first, second) =>
+      first.name.localeCompare(second.name, "vi"),
+    );
+  } else if (order === "descending") {
+    matches.sort((first, second) =>
+      second.name.localeCompare(first.name, "vi"),
+    );
+  }
+
+  return matches;
+}
 
 export default function ProductList() {
+  const headingId = useId();
   const { result, retry } = useProducts();
+  const [query, setQuery] = useState("");
+  const [order, setOrder] = useState("default");
+  const loading = result.status === "loading";
+  const failed = result.status === "error";
+  const products = result.products ?? [];
+  const visibleProducts = filterProducts(products, query, order);
 
   return (
     <section
-      aria-labelledby="products-heading"
+      aria-labelledby={headingId}
       className="mt-6 rounded-2xl border border-ink/10 bg-white p-6 shadow-sm sm:p-10"
     >
-      <h2 id="products-heading" className="text-xl font-semibold text-bronze">
+      <h2 id={headingId} className="text-xl font-semibold text-bronze">
         Sản phẩm
       </h2>
 
-      {result.status === "loading" && (
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <Input
+          label="Tìm theo tên"
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          loading={loading}
+          disabled={products.length === 0}
+        />
+        <Select
+          label="Sắp xếp theo tên"
+          value={order}
+          onChange={(event) => setOrder(event.target.value)}
+          loading={loading}
+          disabled={products.length === 0}
+        >
+          <option value="default">Mặc định</option>
+          <option value="ascending">A–Z</option>
+          <option value="descending">Z–A</option>
+        </Select>
+      </div>
+
+      {loading && (
         <p role="status" className="mt-3">
           Đang tải sản phẩm…
         </p>
       )}
 
-      {result.status === "error" && (
-        <div className="mt-3">
-          <p role="alert">{result.message}</p>
-          <button
-            type="button"
-            onClick={retry}
-            className="mt-4 rounded-lg bg-bronze px-4 py-2 font-medium text-white hover:bg-bronze/90"
-          >
-            Thử lại
-          </button>
-        </div>
+      {failed && (
+        <p role="alert" className="mt-3 text-red-800">
+          {result.message}
+        </p>
       )}
 
       {result.status === "success" &&
-        (result.products.length > 0 ? (
+        (visibleProducts.length > 0 ? (
           <ul className="mt-3 list-disc space-y-2 pl-5">
-            {result.products.map((product) => (
+            {visibleProducts.map((product) => (
               <li key={product.id}>{product.name}</li>
             ))}
           </ul>
         ) : (
           <p role="status" className="mt-3">
-            Chưa có sản phẩm.
+            {products.length > 0
+              ? "Không tìm thấy sản phẩm phù hợp."
+              : "Chưa có sản phẩm."}
           </p>
         ))}
+
+      <Button
+        className="mt-4"
+        onClick={retry}
+        loading={loading}
+        loadingText="Đang tải…"
+        error={failed}
+      >
+        {failed ? "Thử lại" : "Tải lại"}
+      </Button>
     </section>
   );
 }

@@ -50,3 +50,11 @@ Lớp cơ sở áp dụng trên mọi màn hình. Từ `sm`, tăng lề và cỡ
 | `lg`    | `64rem`              | 1024 px                       |
 | `xl`    | `80rem`              | 1280 px                       |
 | `2xl`   | `96rem`              | 1536 px                       |
+
+## Button, Input và Select
+
+Các component trong [`components/ui`](../frontend/src/components/ui) dùng chung chiều cao tối thiểu 44 px, bo góc `rounded-lg` và viền focus màu đồng khi điều hướng bằng bàn phím.
+
+- `Button` dùng nền đồng mặc định. `loading` đổi nhãn và tạm khóa thao tác. `error` dùng nền đỏ cho hành động thử lại sau lỗi.
+- `Input` và `Select` nhận `label` hiển thị. Truyền thông báo qua `error` để hiện viền đỏ và liên kết nội dung lỗi với trường. `loading` hiển thị chỉ báo tải cạnh nhãn và khóa trường.
+- `disabled` khóa thao tác và làm dịu màu của cả ba component. Trang chủ và trang quản trị dùng chung bộ điều khiển tìm, sắp xếp và tải lại danh sách sản phẩm.
