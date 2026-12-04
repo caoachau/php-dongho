@@ -16,6 +16,8 @@ Trong `frontend/src`, `App.jsx` khai báo route. Mã nguồn được chia theo 
 - `hooks/` chứa logic React như tải và thử lại khi lấy danh sách sản phẩm.
 - `utils/` chứa các hàm hỗ trợ như chuyển lỗi API thành thông báo hiển thị.
 
+[Style guide frontend](docs/frontend-style-guide.md) ghi lại bảng màu, kiểu chữ, khoảng cách và breakpoint cho UI kit.
+
 ## Yêu cầu
 
 PHP 8.4.1+, Composer 2, Node.js 20.19+ hoặc 22.12+, MySQL.
