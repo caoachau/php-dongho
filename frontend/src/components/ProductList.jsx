@@ -1,32 +1,7 @@
-import { useEffect, useState } from "react";
-import { getProducts } from "../api/products.js";
+import { useProducts } from "../hooks/useProducts.js";
 
 export default function ProductList() {
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState({ status: "loading" });
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-
-    getProducts({ signal }).then(
-      (products) => {
-        if (!signal.aborted) setResult({ status: "success", products });
-      },
-      (error) => {
-        if (!signal.aborted) {
-          setResult({ status: "error", message: error.message });
-        }
-      },
-    );
-
-    return () => controller.abort();
-  }, [attempt]);
-
-  function retry() {
-    setResult({ status: "loading" });
-    setAttempt((value) => value + 1);
-  }
+  const { result, retry } = useProducts();
 
   return (
     <section

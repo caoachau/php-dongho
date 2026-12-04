@@ -7,6 +7,15 @@ Bộ khởi tạo Laravel API + React/Vite cho nhóm phát triển website bán 
 - `backend/`: Laravel, cấu hình ứng dụng và migration mặc định cho users, cache, jobs.
 - `frontend/`: React + Vite, trang khởi tạo và proxy `/api` tới Laravel.
 
+Trong `frontend/src`, `App.jsx` khai báo route. Mã nguồn được chia theo vai trò:
+
+- `pages/` chứa các trang theo route.
+- `components/` chứa các phần giao diện như phần giới thiệu và danh sách sản phẩm.
+- `layouts/` chứa bố cục chung và thanh điều hướng.
+- `services/` chứa API client và các hàm gọi API.
+- `hooks/` chứa logic React như tải và thử lại khi lấy danh sách sản phẩm.
+- `utils/` chứa các hàm hỗ trợ như chuyển lỗi API thành thông báo hiển thị.
+
 ## Yêu cầu
 
 PHP 8.4.1+, Composer 2, Node.js 20.19+ hoặc 22.12+, MySQL.
