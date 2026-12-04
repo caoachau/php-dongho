@@ -41,6 +41,10 @@ npm.cmd run dev -- --host 127.0.0.1
 
 Mở `http://127.0.0.1:5173`. Vite chuyển các request `/api` tới `http://127.0.0.1:8000`; có thể đổi bằng `DEV_API_TARGET` trong `frontend/.env.local`.
 
+Trang chủ gọi `GET /api/products` với thời gian chờ 10 giây. API client dùng `/api` mặc định. Nếu frontend gọi trực tiếp một máy chủ API khác, đặt `VITE_API_BASE_URL` thành URL đầy đủ có tiền tố `/api`.
+
+Danh sách nhận mảng sản phẩm trực tiếp hoặc mảng trong trường `data` của phản hồi Laravel. Mỗi sản phẩm cần `id` và `name`. Khi endpoint chưa có, trang hiển thị lỗi HTTP 404 và nút thử lại.
+
 ## Kiểm tra frontend
 
 ```powershell

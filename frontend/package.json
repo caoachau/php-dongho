@@ -11,6 +11,7 @@
     "format": "prettier --write src index.html vite.config.js eslint.config.js"
   },
   "dependencies": {
+    "axios": "^1.22.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-router": "^7.18.7"

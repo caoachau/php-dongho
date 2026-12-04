@@ -1,4 +1,5 @@
 import { Link, NavLink, Route, Routes } from "react-router";
+import ProductList from "./components/ProductList.jsx";
 
 const navigation = [
   { to: "/", label: "Trang chủ" },
@@ -39,10 +40,13 @@ export default function App() {
           <Route
             index
             element={
-              <PageIntro
-                title="PHP Đồng Hồ"
-                description="Dự án Laravel + React đã được khởi tạo."
-              />
+              <>
+                <PageIntro
+                  title="PHP Đồng Hồ"
+                  description="Dự án Laravel + React đã được khởi tạo."
+                />
+                <ProductList />
+              </>
             }
           />
           <Route
