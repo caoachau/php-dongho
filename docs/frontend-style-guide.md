@@ -58,3 +58,5 @@ Các component trong [`components/ui`](../frontend/src/components/ui) dùng chun
 - `Button` dùng nền đồng mặc định. `loading` đổi nhãn và tạm khóa thao tác. `error` dùng nền đỏ cho hành động thử lại sau lỗi.
 - `Input` và `Select` nhận `label` hiển thị. Truyền thông báo qua `error` để hiện viền đỏ và liên kết nội dung lỗi với trường. `loading` hiển thị chỉ báo tải cạnh nhãn và khóa trường.
 - `disabled` khóa thao tác và làm dịu màu của cả ba component. Trang chủ và trang quản trị dùng chung bộ điều khiển tìm, sắp xếp và tải lại danh sách sản phẩm.
+
+Khi chạy `npm run dev`, mở `/ui-kit` và đổi **Trạng thái mẫu** để kiểm tra trực tiếp cả bốn trạng thái, gồm thông báo lỗi của từng trường và nút bị khóa.
