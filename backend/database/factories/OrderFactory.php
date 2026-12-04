@@ -4,6 +4,9 @@ namespace Database\Factories;
 
 use App\Models\Order;
 use App\Models\User;
+use App\OrderStatus;
+use App\PaymentMethod;
+use App\PaymentStatus;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -31,9 +34,9 @@ class OrderFactory extends Factory
             'subtotal' => $subtotal,
             'shipping_fee' => 0,
             'total_amount' => $subtotal,
-            'payment_method' => 'cod',
-            'payment_status' => 'unpaid',
-            'order_status' => 'pending',
+            'payment_method' => PaymentMethod::Cod->value,
+            'payment_status' => PaymentStatus::Unpaid->value,
+            'order_status' => OrderStatus::Pending->value,
         ];
     }
 

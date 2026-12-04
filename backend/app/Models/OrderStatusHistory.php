@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\OrderStatus;
+use App\OrderStatusActorType;
 use Database\Factories\OrderStatusHistoryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +21,9 @@ class OrderStatusHistory extends Model
     protected function casts(): array
     {
         return [
+            'from_status' => OrderStatus::class,
+            'to_status' => OrderStatus::class,
+            'actor_type' => OrderStatusActorType::class,
             'changed_at' => 'datetime',
         ];
     }

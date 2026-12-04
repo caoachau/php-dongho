@@ -4,6 +4,8 @@ namespace Database\Factories;
 
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
+use App\OrderStatus;
+use App\OrderStatusActorType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -22,8 +24,8 @@ class OrderStatusHistoryFactory extends Factory
             'order_id' => Order::factory()->guest(),
             'actor_user_id' => null,
             'from_status' => null,
-            'to_status' => 'pending',
-            'actor_type' => 'guest',
+            'to_status' => OrderStatus::Pending->value,
+            'actor_type' => OrderStatusActorType::Guest->value,
             'changed_at' => now(),
         ];
     }
