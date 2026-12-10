@@ -1,6 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getProductImageUrl } from "../../utils/getProductImageUrl.js";
-import { getNonNegativeNumber } from "../../utils/productValues.js";
+import { getProductSlug } from "../../utils/productPaths.js";
+import {
+  getNonNegativeNumber,
+  isSaleDisabled,
+} from "../../utils/productValues.js";
 import { CartContext } from "./cartContext.js";
 
 const storageKey = "php-dongho.cart.v1";
@@ -16,9 +20,10 @@ function readCart() {
         Number.isFinite(item.price) &&
         item.price >= 0 &&
         Number.isSafeInteger(item.stock) &&
+        item.stock >= 0 &&
         Number.isSafeInteger(item.quantity) &&
         item.quantity > 0 &&
-        item.quantity <= item.stock &&
+        (item.stock === 0 || item.quantity <= item.stock) &&
         (item.image === undefined || typeof item.image === "string"),
     );
   } catch {
@@ -37,14 +42,23 @@ export default function CartProvider({ children }) {
     }
   }, [items]);
 
-  function addItem(product) {
+  function addItem(product, quantity = 1) {
     const stock = getNonNegativeNumber(product.stock);
     const price = getNonNegativeNumber(product.price);
-    if (!Number.isSafeInteger(stock) || stock < 1 || price === null) return;
+    if (
+      !Number.isSafeInteger(stock) ||
+      !Number.isSafeInteger(quantity) ||
+      quantity < 1 ||
+      quantity > stock ||
+      price === null ||
+      isSaleDisabled(product.status)
+    )
+      return;
 
     const id = String(product.id);
     const item = {
       id,
+      slug: getProductSlug(product) || undefined,
       name: product.name,
       price,
       stock,
@@ -53,26 +67,48 @@ export default function CartProvider({ children }) {
 
     setItems((current) => {
       const existing = current.find((entry) => entry.id === id);
-      if (!existing) return [...current, { ...item, quantity: 1 }];
-      if (existing.quantity >= stock) return current;
+      if (!existing) return [...current, { ...item, quantity }];
+      if (quantity > stock - existing.quantity) return current;
       return current.map((entry) =>
-        entry.id === id ? { ...item, quantity: entry.quantity + 1 } : entry,
+        entry.id === id
+          ? {
+              ...item,
+              slug: item.slug ?? entry.slug,
+              quantity: entry.quantity + quantity,
+            }
+          : entry,
       );
     });
   }
 
   function changeQuantity(id, delta) {
+    if (!Number.isSafeInteger(delta)) return;
     setItems((current) =>
       current.map((item) => {
-        if (item.id !== id) return item;
+        if (item.id !== id || (item.stock === 0 && delta >= 0)) return item;
         const quantity = Math.max(
           1,
-          Math.min(item.stock, item.quantity + delta),
+          Math.min(item.stock || item.quantity, item.quantity + delta),
         );
         return { ...item, quantity };
       }),
     );
   }
+
+  const updateStock = useCallback((id, stock, increase = false) => {
+    if (!Number.isSafeInteger(stock) || stock < 0) return;
+    setItems((current) =>
+      current.map((item) => {
+        if (item.id !== id) return item;
+        const quantity = stock
+          ? Math.min(stock, item.quantity + (increase ? 1 : 0))
+          : item.quantity;
+        return stock === item.stock && quantity === item.quantity
+          ? item
+          : { ...item, stock, quantity };
+      }),
+    );
+  }, []);
 
   function removeItem(id) {
     setItems((current) => current.filter((item) => item.id !== id));
@@ -80,13 +116,22 @@ export default function CartProvider({ children }) {
 
   const count = items.reduce((total, item) => total + item.quantity, 0);
   const subtotal = items.reduce(
-    (total, item) => total + item.quantity * item.price,
+    (total, item) =>
+      item.stock > 0 ? total + item.quantity * item.price : total,
     0,
   );
 
   return (
     <CartContext.Provider
-      value={{ items, addItem, changeQuantity, removeItem, count, subtotal }}
+      value={{
+        items,
+        addItem,
+        changeQuantity,
+        updateStock,
+        removeItem,
+        count,
+        subtotal,
+      }}
     >
       {children}
     </CartContext.Provider>

@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { Link } from "react-router";
-import { useCategories } from "../hooks/useCategories.js";
+import { useCatalogOptions } from "../hooks/useCatalogOptions.js";
 import { getProductImageUrl } from "../utils/getProductImageUrl.js";
 import Button from "./ui/Button.jsx";
 import EmptyState from "./ui/EmptyState.jsx";
@@ -26,22 +26,26 @@ function CategoryTile({ category }) {
         pathname: "/shop",
         search: new URLSearchParams({ category: category.slug }).toString(),
       }}
-      className="group flex h-full min-w-0 flex-col justify-end overflow-hidden rounded-xl border border-ink/10 bg-white transition-colors hover:border-bronze/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
+      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-ink/10 bg-white transition-colors hover:border-bronze/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
     >
-      {image && !imageFailed && (
-        <div className="relative aspect-[5/4] bg-stone">
-          <img
-            src={image}
-            alt=""
-            width="640"
-            height="640"
-            loading="lazy"
-            onError={() => setImageFailed(true)}
-            className="absolute inset-0 size-full object-cover transition-transform motion-safe:group-hover:scale-105"
-          />
+      {image && (
+        <div className="relative grid aspect-[5/4] place-items-center bg-stone">
+          {imageFailed ? (
+            <Icon name="watch" className="size-8 text-muted" />
+          ) : (
+            <img
+              src={image}
+              alt=""
+              width="640"
+              height="640"
+              loading="lazy"
+              onError={() => setImageFailed(true)}
+              className="absolute inset-0 size-full object-cover transition-transform motion-safe:group-hover:scale-105"
+            />
+          )}
         </div>
       )}
-      <span className="flex min-h-14 items-center justify-between gap-2 px-3 py-2 text-sm font-semibold sm:px-4 sm:text-base wrap-anywhere text-ink group-hover:text-bronze">
+      <span className="flex min-h-14 flex-1 items-center justify-between gap-2 px-3 py-2 text-sm font-semibold sm:px-4 sm:text-base wrap-anywhere text-ink group-hover:text-bronze">
         {category.name}
         <Icon name="arrow" className="size-4 shrink-0 text-bronze" />
       </span>
@@ -51,14 +55,14 @@ function CategoryTile({ category }) {
 
 export default function FeaturedCategories() {
   const headingId = useId();
-  const { result, retry } = useCategories();
-  const categories = result.categories?.slice(0, 4) ?? [];
+  const { result, retry } = useCatalogOptions("categories");
+  const categories = result.options?.slice(0, 4) ?? [];
 
   return (
     <section
       id="categories"
       aria-labelledby={headingId}
-      className="mt-10 sm:mt-14"
+      className="mt-8 sm:mt-14"
     >
       <h2 id={headingId} className="section-title">
         Danh mục nổi bật
@@ -80,7 +84,7 @@ export default function FeaturedCategories() {
       )}
       {result.status === "success" &&
         (categories.length ? (
-          <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">
+          <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
             {categories.map((category) => (
               <li key={category.slug} className="min-w-0">
                 <CategoryTile category={category} />

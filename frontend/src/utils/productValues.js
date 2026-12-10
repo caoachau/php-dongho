@@ -3,6 +3,10 @@ const currency = new Intl.NumberFormat("vi-VN", {
   currency: "VND",
 });
 
+export function isSaleDisabled(status) {
+  return status === "inactive" || status === "discontinued";
+}
+
 export function getNonNegativeNumber(value) {
   if (
     typeof value !== "number" &&

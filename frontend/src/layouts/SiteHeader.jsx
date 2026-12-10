@@ -106,8 +106,8 @@ export default function SiteHeader() {
             type="search"
             name="q"
             defaultValue={searchQuery}
-            aria-label="Tìm nhanh sản phẩm theo tên"
-            placeholder="Tìm đồng hồ…"
+            aria-label="Tìm nhanh sản phẩm theo tên hoặc SKU"
+            placeholder="Tìm tên đồng hồ hoặc SKU…"
             className="min-h-11 min-w-0 flex-1 rounded-lg px-3 text-sm text-ink placeholder:text-muted focus:outline-none"
           />
           <button

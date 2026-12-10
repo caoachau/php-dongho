@@ -1,5 +1,7 @@
 import { Link } from "react-router";
 import { useProducts } from "../hooks/useProducts.js";
+import { getProductPath } from "../utils/productPaths.js";
+import { isSaleDisabled } from "../utils/productValues.js";
 import ProductCard from "./ProductCard.jsx";
 import ProductGridSkeleton from "./ProductGridSkeleton.jsx";
 import Button from "./ui/Button.jsx";
@@ -12,7 +14,7 @@ const productGrid = "mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5";
 export default function FeaturedProducts() {
   const { result, retry } = useProducts();
   const products = (result.products ?? [])
-    .filter((product) => product.status !== "inactive")
+    .filter((product) => !isSaleDisabled(product.status))
     .slice(0, featuredLimit);
 
   return (
@@ -56,10 +58,7 @@ export default function FeaturedProducts() {
           <ul className={productGrid}>
             {products.map((product) => (
               <li className="min-w-0" key={product.id}>
-                <ProductCard
-                  product={product}
-                  to={`/products/${encodeURIComponent(product.id)}`}
-                />
+                <ProductCard product={product} to={getProductPath(product)} />
               </li>
             ))}
           </ul>

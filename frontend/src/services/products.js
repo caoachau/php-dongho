@@ -1,5 +1,7 @@
 import apiClient from "./apiClient.js";
+import { getCatalogSort } from "../utils/catalogFilters.js";
 import { filterProducts } from "../utils/filterProducts.js";
+import { getProductSlug } from "../utils/productPaths.js";
 
 export const catalogPageSize = 12;
 
@@ -54,16 +56,27 @@ export async function getProductPage({
   order = "default",
   categorySlug,
   categoryId,
+  brandSlug,
+  brandId,
+  minPrice,
+  maxPrice,
+  gender,
   signal,
 }) {
+  const { field, direction } = getCatalogSort(order);
   const params = {
     page,
     per_page: catalogPageSize,
     q: query.trim() || undefined,
     category: categoryId == null ? categorySlug || undefined : undefined,
     category_id: categoryId,
-    sort: order === "default" ? undefined : "name",
-    direction: { ascending: "asc", descending: "desc" }[order],
+    brand: brandId == null ? brandSlug || undefined : undefined,
+    brand_id: brandId,
+    min_price: minPrice,
+    max_price: maxPrice,
+    gender: gender || undefined,
+    sort: field,
+    direction,
   };
   const result = await requestProducts({ signal, params });
   if (result.pagination) return result;
@@ -73,6 +86,11 @@ export async function getProductPage({
     order,
     categorySlug,
     categoryId,
+    brandSlug,
+    brandId,
+    minPrice,
+    maxPrice,
+    gender,
   });
   return {
     products: matches.slice(
@@ -87,7 +105,28 @@ export async function getProductPage({
   };
 }
 
-export async function findProduct(productId, { signal } = {}) {
+export async function getProductBySlug(slug, { signal } = {}) {
+  try {
+    const { data } = await apiClient.get(
+      `/products/${encodeURIComponent(slug)}`,
+      {
+        signal,
+      },
+    );
+    const product = data?.data ?? data;
+    if (!isProduct(product)) {
+      throw new Error("API trả về chi tiết sản phẩm không hợp lệ.");
+    }
+    return { ...product, slug: getProductSlug(product) || slug };
+  } catch (error) {
+    if ((error?.cause?.response?.status ?? error?.response?.status) === 404) {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
+export async function findProductById(productId, { signal } = {}) {
   let page = 1;
   let result = await requestProducts({ signal });
 
@@ -101,4 +140,10 @@ export async function findProduct(productId, { signal } = {}) {
     result = await requestProducts({ signal, params: { page } });
     if (result.pagination?.currentPage !== page) return undefined;
   }
+}
+
+export async function getProductForPurchase({ id, slug }, { signal } = {}) {
+  const detail = slug ? await getProductBySlug(slug, { signal }) : undefined;
+  if (detail && (!id || String(detail.id) === id)) return detail;
+  return id ? findProductById(id, { signal }) : undefined;
 }

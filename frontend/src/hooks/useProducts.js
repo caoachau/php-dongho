@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  findProduct,
+  findProductById,
+  getProductBySlug,
   getProductPage,
   getProducts,
 } from "../services/products.js";
 
 async function loadProducts(options) {
+  if (options.slug !== undefined) {
+    return { product: await getProductBySlug(options.slug, options) };
+  }
   if (options.productId !== undefined) {
-    return { product: await findProduct(options.productId, options) };
+    return { product: await findProductById(options.productId, options) };
   }
   if (options.page !== undefined) return getProductPage(options);
   return { products: await getProducts(options) };
@@ -19,16 +23,51 @@ export function useProducts({
   order,
   categorySlug,
   categoryId,
+  brandSlug,
+  brandId,
+  minPrice,
+  maxPrice,
+  gender,
+  slug,
   productId,
+  enabled = true,
 } = {}) {
   const options = useMemo(
-    () => ({ page, query, order, categorySlug, categoryId, productId }),
-    [page, query, order, categorySlug, categoryId, productId],
+    () => ({
+      page,
+      query,
+      order,
+      categorySlug,
+      categoryId,
+      brandSlug,
+      brandId,
+      minPrice,
+      maxPrice,
+      gender,
+      slug,
+      productId,
+    }),
+    [
+      page,
+      query,
+      order,
+      categorySlug,
+      categoryId,
+      brandSlug,
+      brandId,
+      minPrice,
+      maxPrice,
+      gender,
+      slug,
+      productId,
+    ],
   );
   const [attempt, setAttempt] = useState(0);
   const [response, setResponse] = useState(null);
 
   useEffect(() => {
+    if (!enabled) return;
+
     const controller = new AbortController();
     const { signal } = controller;
 
@@ -42,16 +81,23 @@ export function useProducts({
     );
 
     return () => controller.abort();
-  }, [options, attempt]);
+  }, [options, attempt, enabled]);
 
   function retry() {
     setAttempt((value) => value + 1);
   }
 
+  const sameOptions = response?.options === options;
   const result =
-    response?.options === options && response.attempt === attempt
+    enabled && sameOptions && response.attempt === attempt
       ? response.result
       : { status: "loading" };
+  const retryMessage =
+    sameOptions &&
+    response.attempt !== attempt &&
+    response.result.status === "error"
+      ? response.result.message
+      : undefined;
 
-  return { result, retry };
+  return { result, retry, retryMessage };
 }

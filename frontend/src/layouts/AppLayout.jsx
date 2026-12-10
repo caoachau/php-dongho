@@ -20,7 +20,7 @@ export default function AppLayout() {
   return (
     <CartProvider>
       <ToastProvider>
-        <div className="flex min-h-dvh flex-col">
+        <div className="flex min-h-dvh flex-col has-[#product-purchase-actions]:pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
           <a
             href="#main-content"
             className="sr-only rounded-lg bg-white px-4 py-3 font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"

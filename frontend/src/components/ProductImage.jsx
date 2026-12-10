@@ -6,6 +6,7 @@ export default function ProductImage({
   name,
   className = "",
   priority = false,
+  onImageError,
 }) {
   const [failed, setFailed] = useState(false);
 
@@ -19,7 +20,10 @@ export default function ProductImage({
           alt={name}
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : undefined}
-          onError={() => setFailed(true)}
+          onError={() => {
+            setFailed(true);
+            onImageError?.();
+          }}
           className="absolute inset-0 size-full object-contain"
         />
       ) : (

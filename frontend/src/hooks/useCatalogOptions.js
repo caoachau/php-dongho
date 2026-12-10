@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { getCategories } from "../services/categories.js";
+import { getCatalogOptions } from "../services/catalogOptions.js";
 
-export function useCategories() {
+export function useCatalogOptions(collection) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState({ status: "loading" });
 
@@ -9,9 +9,9 @@ export function useCategories() {
     const controller = new AbortController();
     const { signal } = controller;
 
-    getCategories({ signal }).then(
-      (categories) => {
-        if (!signal.aborted) setResult({ status: "success", categories });
+    getCatalogOptions(collection, { signal }).then(
+      (options) => {
+        if (!signal.aborted) setResult({ status: "success", options });
       },
       (error) => {
         if (!signal.aborted)
@@ -20,7 +20,7 @@ export function useCategories() {
     );
 
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, collection]);
 
   function retry() {
     setResult({ status: "loading" });

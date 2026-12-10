@@ -1,6 +1,7 @@
 import { useState } from "react";
 import PageIntro from "../components/PageIntro.jsx";
 import ProductCard from "../components/ProductCard.jsx";
+import ProductGallery from "../components/ProductGallery.jsx";
 import Button from "../components/ui/Button.jsx";
 import Confirm from "../components/ui/Confirm.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
@@ -12,6 +13,15 @@ const sampleProducts = [
   { id: 1, name: "Đồng hồ mặt tròn dây da", price: "1290000.00", stock: 8 },
   { id: 2, name: "Đồng hồ mặt vuông dây thép", price: 2490000, stock: 0 },
 ];
+
+const gallerySample = {
+  name: "Đồng hồ minh họa",
+  images: [
+    { image_path: "products/demo/classic-silver.webp", is_primary: true },
+    { image_path: "products/demo/heritage-midnight.webp" },
+    { image_path: "products/demo/field-olive.webp" },
+  ],
+};
 
 function FeedbackPreview() {
   const showToast = useToast();
@@ -150,6 +160,18 @@ export default function UiKitPage() {
             </li>
           ))}
         </ul>
+      </section>
+      <section
+        id="product-gallery"
+        className="mt-6 border-t border-ink/10 pt-6"
+      >
+        <h2 className="text-xl font-semibold text-bronze">Gallery mẫu</h2>
+        <p className="mt-2 text-sm text-muted">
+          Ảnh minh họa từ các mẫu đồng hồ khác nhau.
+        </p>
+        <div className="mt-4 max-w-sm">
+          <ProductGallery product={gallerySample} />
+        </div>
       </section>
     </PageIntro>
   );

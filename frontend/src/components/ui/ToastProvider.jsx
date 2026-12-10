@@ -25,7 +25,7 @@ export default function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={showToast}>
       {children}
-      <div className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-end sm:inset-x-8 sm:bottom-8">
+      <div className="pointer-events-none fixed inset-x-4 top-4 z-50 flex justify-end sm:inset-x-8 md:top-auto md:bottom-8">
         <div
           className={`w-full max-w-sm items-center gap-3 rounded-xl border p-3 shadow-md ${toast ? `pointer-events-auto flex ${colors}` : "sr-only"}`}
         >
