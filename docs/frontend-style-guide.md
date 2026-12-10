@@ -60,3 +60,9 @@ Các component trong [`components/ui`](../frontend/src/components/ui) dùng chun
 - `disabled` khóa thao tác và làm dịu màu của cả ba component. Trang chủ và trang quản trị dùng chung bộ điều khiển tìm, sắp xếp và tải lại danh sách sản phẩm.
 
 Khi chạy `npm run dev`, mở `/ui-kit` và đổi **Trạng thái mẫu** để kiểm tra trực tiếp cả bốn trạng thái, gồm thông báo lỗi của từng trường và nút bị khóa.
+
+## ProductCard và Badge
+
+- `ProductCard` hiển thị ảnh vuông, tên, giá VND và liên kết chi tiết khi truyền `to`. Khi thiếu ảnh hoặc ảnh tải lỗi, thẻ hiển thị **Chưa có ảnh**.
+- `Badge` dùng màu xanh lá cho **Còn hàng** và đỏ cho **Hết hàng**. Thẻ dựa vào số lượng `stock` và chỉ hiện badge khi có dữ liệu tồn kho hợp lệ.
+- Danh sách dùng một cột trên mobile, hai cột từ `sm` và ba cột từ `lg`. Mở `/ui-kit` khi chạy Vite để xem hai trạng thái tồn kho với dữ liệu mẫu.

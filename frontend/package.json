@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:catalog": "vite --mode catalog",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",

@@ -1,8 +1,14 @@
 import { useState } from "react";
 import PageIntro from "../components/PageIntro.jsx";
+import ProductCard from "../components/ProductCard.jsx";
 import Button from "../components/ui/Button.jsx";
 import Input from "../components/ui/Input.jsx";
 import Select from "../components/ui/Select.jsx";
+
+const sampleProducts = [
+  { id: 1, name: "Đồng hồ mặt tròn dây da", price: "1290000.00", stock: 8 },
+  { id: 2, name: "Đồng hồ mặt vuông dây thép", price: 2490000, stock: 0 },
+];
 
 export default function UiKitPage() {
   const [state, setState] = useState("default");
@@ -66,6 +72,17 @@ export default function UiKitPage() {
           {failed ? "Thử lại" : "Đặt lại"}
         </Button>
       </form>
+
+      <section className="mt-6 border-t border-ink/10 pt-6">
+        <h2 className="text-xl font-semibold text-bronze">Thẻ sản phẩm</h2>
+        <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {sampleProducts.map((product) => (
+            <li key={product.id} className="min-w-0">
+              <ProductCard product={product} />
+            </li>
+          ))}
+        </ul>
+      </section>
     </PageIntro>
   );
 }

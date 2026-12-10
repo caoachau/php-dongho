@@ -56,6 +56,8 @@ Trang chủ gọi `GET /api/products` với thời gian chờ 10 giây. API clie
 
 Danh sách nhận mảng sản phẩm trực tiếp hoặc mảng trong trường `data` của phản hồi Laravel. Mỗi sản phẩm cần `id` và `name`. Khi endpoint chưa có, trang hiển thị lỗi HTTP 404 và nút thử lại.
 
+Thẻ sản phẩm đọc thêm `price` (VND), `stock` (số lượng tồn kho) và `image_url` (URL ảnh hoặc đường dẫn trên đĩa `public` của Laravel Storage). Vite chuyển yêu cầu `/storage` đến cùng máy chủ Laravel. Khi dùng ảnh trên đĩa `public`, Laravel cần liên kết được tạo bởi `php artisan storage:link`; khi triển khai cùng origin, máy chủ cần phục vụ `/storage` từ Laravel. Trang `/products/:productId` lấy sản phẩm tương ứng từ danh sách API.
+
 ## Kiểm tra frontend
 
 ```powershell

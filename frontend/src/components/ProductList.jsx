@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { useProducts } from "../hooks/useProducts.js";
+import ProductCard from "./ProductCard.jsx";
 import Button from "./ui/Button.jsx";
 import Input from "./ui/Input.jsx";
 import Select from "./ui/Select.jsx";
@@ -78,9 +79,14 @@ export default function ProductList() {
 
       {result.status === "success" &&
         (visibleProducts.length > 0 ? (
-          <ul className="mt-3 list-disc space-y-2 pl-5">
+          <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {visibleProducts.map((product) => (
-              <li key={product.id}>{product.name}</li>
+              <li key={product.id} className="min-w-0">
+                <ProductCard
+                  product={product}
+                  to={`/products/${encodeURIComponent(product.id)}`}
+                />
+              </li>
             ))}
           </ul>
         ) : (
