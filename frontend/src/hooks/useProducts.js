@@ -1,32 +1,57 @@
-import { useEffect, useState } from "react";
-import { getProducts } from "../services/products.js";
+import { useEffect, useMemo, useState } from "react";
+import {
+  findProduct,
+  getProductPage,
+  getProducts,
+} from "../services/products.js";
 
-export function useProducts() {
+async function loadProducts(options) {
+  if (options.productId !== undefined) {
+    return { product: await findProduct(options.productId, options) };
+  }
+  if (options.page !== undefined) return getProductPage(options);
+  return { products: await getProducts(options) };
+}
+
+export function useProducts({
+  page,
+  query,
+  order,
+  categorySlug,
+  categoryId,
+  productId,
+} = {}) {
+  const options = useMemo(
+    () => ({ page, query, order, categorySlug, categoryId, productId }),
+    [page, query, order, categorySlug, categoryId, productId],
+  );
   const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState({ status: "loading" });
+  const [response, setResponse] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
 
-    getProducts({ signal }).then(
-      (products) => {
-        if (!signal.aborted) setResult({ status: "success", products });
-      },
-      (error) => {
-        if (!signal.aborted) {
-          setResult({ status: "error", message: error.message });
-        }
-      },
+    function save(result) {
+      if (!signal.aborted) setResponse({ options, attempt, result });
+    }
+
+    loadProducts({ ...options, signal }).then(
+      (data) => save({ status: "success", ...data }),
+      (error) => save({ status: "error", message: error.message }),
     );
 
     return () => controller.abort();
-  }, [attempt]);
+  }, [options, attempt]);
 
   function retry() {
-    setResult({ status: "loading" });
     setAttempt((value) => value + 1);
   }
+
+  const result =
+    response?.options === options && response.attempt === attempt
+      ? response.result
+      : { status: "loading" };
 
   return { result, retry };
 }

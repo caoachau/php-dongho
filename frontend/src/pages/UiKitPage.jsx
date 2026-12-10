@@ -2,13 +2,79 @@ import { useState } from "react";
 import PageIntro from "../components/PageIntro.jsx";
 import ProductCard from "../components/ProductCard.jsx";
 import Button from "../components/ui/Button.jsx";
+import Confirm from "../components/ui/Confirm.jsx";
+import EmptyState from "../components/ui/EmptyState.jsx";
 import Input from "../components/ui/Input.jsx";
 import Select from "../components/ui/Select.jsx";
+import { useToast } from "../components/ui/toastContext.js";
 
 const sampleProducts = [
   { id: 1, name: "Đồng hồ mặt tròn dây da", price: "1290000.00", stock: 8 },
   { id: 2, name: "Đồng hồ mặt vuông dây thép", price: 2490000, stock: 0 },
 ];
+
+function FeedbackPreview() {
+  const showToast = useToast();
+  const [hasItem, setHasItem] = useState(true);
+  const [confirming, setConfirming] = useState(false);
+
+  return (
+    <section className="mt-6 border-t border-ink/10 pt-6">
+      <h2 className="text-xl font-semibold text-bronze">
+        Thông báo và xác nhận
+      </h2>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <section className="rounded-xl border border-ink/10 p-4">
+          <h3 className="font-semibold">Giỏ hàng mẫu</h3>
+          {hasItem ? (
+            <>
+              <p className="mt-2 text-sm">Đồng hồ mặt tròn dây da</p>
+              <Button className="mt-3" onClick={() => setConfirming(true)}>
+                Xóa sản phẩm mẫu
+              </Button>
+            </>
+          ) : (
+            <EmptyState
+              className="mt-3"
+              title="Giỏ hàng trống"
+              action={
+                <Button onClick={() => setHasItem(true)}>
+                  Thêm lại sản phẩm
+                </Button>
+              }
+            />
+          )}
+        </section>
+        <section className="rounded-xl border border-ink/10 p-4">
+          <h3 className="font-semibold">Quản trị mẫu</h3>
+          <Button
+            className="mt-3"
+            onClick={() =>
+              showToast("Không thể lưu sản phẩm. Vui lòng thử lại.", {
+                tone: "error",
+              })
+            }
+          >
+            Thử lỗi lưu sản phẩm
+          </Button>
+        </section>
+      </div>
+      <Confirm
+        open={confirming}
+        title="Xóa sản phẩm khỏi giỏ?"
+        description="Đồng hồ mặt tròn dây da sẽ được xóa khỏi giỏ hàng mẫu."
+        confirmLabel="Xóa sản phẩm"
+        destructive
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => {
+          setConfirming(false);
+          setHasItem(false);
+          showToast("Đã xóa sản phẩm khỏi giỏ.");
+        }}
+      />
+    </section>
+  );
+}
 
 export default function UiKitPage() {
   const [state, setState] = useState("default");
@@ -72,6 +138,8 @@ export default function UiKitPage() {
           {failed ? "Thử lại" : "Đặt lại"}
         </Button>
       </form>
+
+      <FeedbackPreview />
 
       <section className="mt-6 border-t border-ink/10 pt-6">
         <h2 className="text-xl font-semibold text-bronze">Thẻ sản phẩm</h2>

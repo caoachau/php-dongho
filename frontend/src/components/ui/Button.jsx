@@ -10,7 +10,7 @@ export default function Button({
 }) {
   const colors = error
     ? "bg-red-800 enabled:hover:bg-red-900"
-    : "bg-bronze enabled:hover:bg-bronze/90";
+    : "bg-forest enabled:hover:bg-ink";
 
   return (
     <button

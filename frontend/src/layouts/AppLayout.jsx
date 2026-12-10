@@ -1,30 +1,43 @@
-import { NavLink, Outlet } from "react-router";
-
-const navigation = [
-  { to: "/", label: "Trang chủ" },
-  { to: "/member", label: "Thành viên" },
-  { to: "/admin", label: "Quản trị" },
-];
+import { useEffect } from "react";
+import { Outlet, useLocation } from "react-router";
+import CartProvider from "../components/cart/CartProvider.jsx";
+import ToastProvider from "../components/ui/ToastProvider.jsx";
+import SiteFooter from "./SiteFooter.jsx";
+import SiteHeader from "./SiteHeader.jsx";
 
 export default function AppLayout() {
-  return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-8 sm:py-20">
-      <nav aria-label="Điều hướng chính" className="mb-6 flex flex-wrap gap-2">
-        {navigation.map(({ to, label }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end
-            className="rounded-lg px-3 py-2 font-medium text-ink hover:bg-bronze/10 aria-[current=page]:bg-bronze aria-[current=page]:text-white"
-          >
-            {label}
-          </NavLink>
-        ))}
-      </nav>
+  const { pathname, hash } = useLocation();
 
-      <main>
-        <Outlet />
-      </main>
-    </div>
+  useEffect(() => {
+    if (!window.location.hash) window.scrollTo(0, 0);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (hash && hash !== "#products")
+      document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [pathname, hash]);
+
+  return (
+    <CartProvider>
+      <ToastProvider>
+        <div className="flex min-h-dvh flex-col">
+          <a
+            href="#main-content"
+            className="sr-only rounded-lg bg-white px-4 py-3 font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+          >
+            Đến nội dung chính
+          </a>
+          <SiteHeader />
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="store-container flex-1 py-7 sm:py-11"
+          >
+            <Outlet />
+          </main>
+          <SiteFooter />
+        </div>
+      </ToastProvider>
+    </CartProvider>
   );
 }

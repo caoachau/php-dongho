@@ -2,12 +2,42 @@
 
 @theme {
   --color-canvas: #f7f5f0;
-  --color-ink: #1c252e;
+  --color-ink: #202522;
   --color-bronze: #80501c;
+  --color-forest: #23342d;
+  --color-muted: #5e635c;
+  --color-stone: #efebe3;
+  --font-serif: Cambria, "Noto Serif", "Times New Roman", serif;
 }
 
 @layer base {
   body {
     @apply min-h-screen bg-canvas font-sans text-ink antialiased;
+  }
+}
+
+@layer components {
+  .store-container {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-8 lg:px-12;
+  }
+
+  .store-title {
+    @apply font-serif text-4xl leading-tight tracking-tight text-ink sm:text-5xl;
+  }
+
+  .section-title {
+    @apply font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl;
+  }
+
+  .store-link {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-semibold text-forest underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze;
+  }
+
+  .store-primary {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-forest px-5 py-3 text-center text-sm font-semibold text-white hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze;
+  }
+
+  .store-secondary {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-ink/15 bg-white px-5 py-3 text-center text-sm font-semibold text-forest hover:bg-stone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze;
   }
 }
