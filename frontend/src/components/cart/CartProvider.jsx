@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  createCartLine,
+  deleteCartLine,
+  getMemberCart,
+  isExpiredSession,
+  mergeMemberCart,
+  updateCartLine,
+} from "../../services/member.js";
 import { getProductImageUrl } from "../../utils/getProductImageUrl.js";
 import { getProductSlug } from "../../utils/productPaths.js";
 import {
@@ -6,37 +14,20 @@ import {
   isSaleDisabled,
 } from "../../utils/productValues.js";
 import { CartContext } from "./cartContext.js";
+import {
+  completeGuestMerge,
+  prepareGuestMerge,
+  readGuestCart,
+  saveGuestCart,
+} from "./guestCartStorage.js";
+import { useMemberSession } from "./sessionContext.js";
 
-const storageKey = "php-dongho.cart.v1";
-
-function readCart() {
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(storageKey));
-    if (!Array.isArray(saved)) return [];
-    return saved.filter(
-      (item) =>
-        typeof item?.id === "string" &&
-        typeof item.name === "string" &&
-        Number.isFinite(item.price) &&
-        item.price >= 0 &&
-        Number.isSafeInteger(item.stock) &&
-        item.stock >= 0 &&
-        Number.isSafeInteger(item.quantity) &&
-        item.quantity > 0 &&
-        (item.stock === 0 || item.quantity <= item.stock) &&
-        (item.image === undefined || typeof item.image === "string"),
-    );
-  } catch {
-    return [];
-  }
-}
-
-export default function CartProvider({ children }) {
-  const [items, setItems] = useState(readCart);
+function GuestCart({ children }) {
+  const [items, setItems] = useState(readGuestCart);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify(items));
+      saveGuestCart(items);
     } catch {
       // The cart is still usable for the current session if storage is blocked.
     }
@@ -53,9 +44,14 @@ export default function CartProvider({ children }) {
       price === null ||
       isSaleDisabled(product.status)
     )
-      return;
+      return false;
 
     const id = String(product.id);
+    if (
+      quantity >
+      stock - (items.find((entry) => entry.id === id)?.quantity ?? 0)
+    )
+      return false;
     const item = {
       id,
       slug: getProductSlug(product) || undefined,
@@ -79,6 +75,7 @@ export default function CartProvider({ children }) {
           : entry,
       );
     });
+    return true;
   }
 
   function changeQuantity(id, delta) {
@@ -112,7 +109,160 @@ export default function CartProvider({ children }) {
 
   function removeItem(id) {
     setItems((current) => current.filter((item) => item.id !== id));
+    return true;
   }
+
+  return (
+    <CartState
+      value={{
+        scope: "guest",
+        status: "ready",
+        items,
+        addItem,
+        changeQuantity,
+        updateStock,
+        removeItem,
+      }}
+    >
+      {children}
+    </CartState>
+  );
+}
+
+function MemberCart({ children, session }) {
+  const { expire } = session;
+  const userId = String(session.user.id);
+  const [items, setItems] = useState([]);
+  const [status, setStatus] = useState("loading");
+  const [pending, setPending] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [mergeNotice, setMergeNotice] = useState(null);
+  const controllerRef = useRef(null);
+  const mutation = useRef(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    controllerRef.current = controller;
+    async function loadCart() {
+      try {
+        const guest = prepareGuestMerge(userId);
+        if (guest) {
+          const merged = await mergeMemberCart(guest, { signal });
+          if (signal.aborted) return;
+          completeGuestMerge(guest);
+          setMergeNotice({ adjustments: merged.adjustments });
+        } else {
+          setMergeNotice((notice) => (notice?.error ? null : notice));
+        }
+      } catch (error) {
+        if (signal.aborted) return;
+        if (isExpiredSession(error)) throw error;
+        setMergeNotice({ error: error.message });
+      }
+      return getMemberCart({ signal });
+    }
+
+    loadCart().then(
+      (lines) => {
+        if (signal.aborted) return;
+        setItems(lines);
+        setStatus("ready");
+      },
+      (error) => {
+        if (signal.aborted) return;
+        if (isExpiredSession(error)) expire();
+        else setStatus("error");
+      },
+    );
+    return () => controller.abort();
+  }, [attempt, expire, userId]);
+
+  function retry() {
+    setStatus("loading");
+    setAttempt((current) => current + 1);
+  }
+
+  async function mutate(write) {
+    const signal = controllerRef.current?.signal;
+    if (status !== "ready" || !signal || signal.aborted || mutation.current)
+      return false;
+    mutation.current = true;
+    setPending(true);
+    try {
+      await write(signal);
+      const lines = await getMemberCart({ signal });
+      if (signal.aborted) return false;
+      setItems(lines);
+      return true;
+    } catch (error) {
+      if (!signal.aborted) {
+        if (isExpiredSession(error)) expire();
+        else setStatus("error");
+      }
+      return false;
+    } finally {
+      mutation.current = false;
+      if (!signal.aborted) setPending(false);
+    }
+  }
+
+  function addItem(product, quantity = 1) {
+    const line = items.find((item) => item.id === String(product.id));
+    const stock = getNonNegativeNumber(product.stock);
+    const next = (line?.quantity ?? 0) + quantity;
+    if (
+      !Number.isSafeInteger(quantity) ||
+      quantity < 1 ||
+      !Number.isSafeInteger(stock) ||
+      next > stock ||
+      isSaleDisabled(product.status)
+    )
+      return false;
+    return mutate((signal) =>
+      line
+        ? updateCartLine(line.lineId, next, signal)
+        : createCartLine(product.id, quantity, signal),
+    );
+  }
+
+  function changeQuantity(id, delta) {
+    const line = items.find((item) => item.id === id);
+    if (!line || !Number.isSafeInteger(delta)) return false;
+    const next = line.quantity + delta;
+    if (next < 1 || (delta > 0 && next > line.stock)) return false;
+    return mutate((signal) => updateCartLine(line.lineId, next, signal));
+  }
+
+  function removeItem(id) {
+    const line = items.find((item) => item.id === id);
+    return line
+      ? mutate((signal) => deleteCartLine(line.lineId, signal))
+      : false;
+  }
+
+  return (
+    <CartState
+      value={{
+        scope: `member:${session.user.id}`,
+        mode: "member",
+        status,
+        pending,
+        retry,
+        mergeNotice,
+        items,
+        addItem,
+        changeQuantity,
+        removeItem,
+      }}
+    >
+      {children}
+    </CartState>
+  );
+}
+
+function CartState({ value, children }) {
+  const { items } = value;
 
   const count = items.reduce((total, item) => total + item.quantity, 0);
   const subtotal = items.reduce(
@@ -122,18 +272,25 @@ export default function CartProvider({ children }) {
   );
 
   return (
-    <CartContext.Provider
-      value={{
-        items,
-        addItem,
-        changeQuantity,
-        updateStock,
-        removeItem,
-        count,
-        subtotal,
-      }}
-    >
+    <CartContext.Provider value={{ ...value, count, subtotal }}>
       {children}
     </CartContext.Provider>
+  );
+}
+
+export default function CartProvider({ children }) {
+  const session = useMemberSession();
+  if (session.status === "member")
+    return (
+      <MemberCart key={session.user.id} session={session}>
+        {children}
+      </MemberCart>
+    );
+  if (session.status === "guest") return <GuestCart>{children}</GuestCart>;
+  const status = session.status === "checking" ? "loading" : "error";
+  return (
+    <CartState value={{ status, items: [], retry: session.retry }}>
+      {children}
+    </CartState>
   );
 }

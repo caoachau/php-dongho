@@ -31,7 +31,12 @@ function formatMeasurement(value, unit) {
 }
 
 function ProductDetails({ product }) {
-  const { items, addItem } = useCart();
+  const {
+    items,
+    addItem,
+    status: cartStatus,
+    pending: cartPending,
+  } = useCart();
   const navigate = useNavigate();
   const showToast = useToast();
   const quantityId = useId();
@@ -55,7 +60,8 @@ function ProductDetails({ product }) {
   const quantityIsValid =
     Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= stock;
   const canBuy = canChooseQuantity && quantityIsValid;
-  const canAdd = canBuy && quantity <= remaining;
+  const canAdd =
+    canBuy && quantity <= remaining && cartStatus === "ready" && !cartPending;
   const brand =
     typeof product.brand === "string" ? product.brand : product.brand?.name;
   const movement =
@@ -94,10 +100,16 @@ function ProductDetails({ product }) {
         </div>
         <form
           className="mt-6 border-y border-ink/10 py-5"
-          onSubmit={(event) => {
+          onSubmit={async (event) => {
             event.preventDefault();
             if (!canAdd) return;
-            addItem(product, quantity);
+            if (!(await addItem(product, quantity))) {
+              showToast(
+                "Chưa xác nhận được giỏ hàng. Hãy mở giỏ để kiểm tra.",
+                { tone: "error" },
+              );
+              return;
+            }
             setQuantityInput("1");
             showToast(`Đã thêm ${quantity} đồng hồ vào giỏ.`);
           }}
@@ -171,7 +183,16 @@ function ProductDetails({ product }) {
                   slug ? { product: slug } : { product_id: String(product.id) },
                 );
                 query.set("quantity", String(quantity));
-                navigate(`/checkout?${query}`);
+                navigate(`/checkout?${query}`, {
+                  state: {
+                    purchasePreview: {
+                      slug,
+                      id: String(product.id),
+                      price,
+                      stock,
+                    },
+                  },
+                });
               }}
             >
               Mua ngay

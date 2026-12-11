@@ -13,8 +13,12 @@ function isProduct(product) {
   );
 }
 
-async function requestProducts({ signal, params } = {}) {
-  const { data } = await apiClient.get("/products", { signal, params });
+async function requestProducts({ signal, params, headers } = {}) {
+  const { data } = await apiClient.get("/products", {
+    signal,
+    params,
+    headers,
+  });
   const products = Array.isArray(data) ? data : data?.data;
 
   if (!Array.isArray(products) || !products.every(isProduct)) {
@@ -105,12 +109,13 @@ export async function getProductPage({
   };
 }
 
-export async function getProductBySlug(slug, { signal } = {}) {
+export async function getProductBySlug(slug, { signal, headers } = {}) {
   try {
     const { data } = await apiClient.get(
       `/products/${encodeURIComponent(slug)}`,
       {
         signal,
+        headers,
       },
     );
     const product = data?.data ?? data;
@@ -126,9 +131,9 @@ export async function getProductBySlug(slug, { signal } = {}) {
   }
 }
 
-export async function findProductById(productId, { signal } = {}) {
+export async function findProductById(productId, { signal, headers } = {}) {
   let page = 1;
-  let result = await requestProducts({ signal });
+  let result = await requestProducts({ signal, headers });
 
   while (true) {
     const product = result.products.find(
@@ -137,13 +142,20 @@ export async function findProductById(productId, { signal } = {}) {
     if (product || page >= (result.pagination?.lastPage ?? 1)) return product;
 
     page += 1;
-    result = await requestProducts({ signal, params: { page } });
+    result = await requestProducts({ signal, headers, params: { page } });
     if (result.pagination?.currentPage !== page) return undefined;
   }
 }
 
-export async function getProductForPurchase({ id, slug }, { signal } = {}) {
-  const detail = slug ? await getProductBySlug(slug, { signal }) : undefined;
+export async function getProductForPurchase(
+  { id, slug },
+  { signal, fresh } = {},
+) {
+  const options = {
+    signal,
+    headers: fresh ? { "Cache-Control": "no-cache" } : undefined,
+  };
+  const detail = slug ? await getProductBySlug(slug, options) : undefined;
   if (detail && (!id || String(detail.id) === id)) return detail;
-  return id ? findProductById(id, { signal }) : undefined;
+  return id ? findProductById(id, options) : undefined;
 }
