@@ -11,6 +11,7 @@ import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ProductDetailPage from "./pages/ProductDetailPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import ShopPage from "./pages/ShopPage.jsx";
+import StoreInformationPage from "./pages/StoreInformationPage.jsx";
 import UiKitPage from "./pages/UiKitPage.jsx";
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
       <Route element={<AppLayout />}>
         <Route index element={<HomePage />} />
         <Route path="shop" element={<ShopPage />} />
+        <Route path="thong-tin/:slug" element={<StoreInformationPage />} />
         <Route path="products/:slug" element={<ProductDetailPage />} />
         <Route
           path="products/by-id/:productId"

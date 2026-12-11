@@ -16,12 +16,14 @@ import ProductPagination from "./ProductPagination.jsx";
 import ApiErrorState from "./ui/ApiErrorState.jsx";
 import Button from "./ui/Button.jsx";
 import EmptyState from "./ui/EmptyState.jsx";
+import Icon from "./ui/Icon.jsx";
 import Input from "./ui/Input.jsx";
 import Select from "./ui/Select.jsx";
 
 const productGrid =
   "mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 sm:gap-5 xl:grid-cols-4";
 const searchDebounceMs = 350;
+const priceSorts = catalogSorts.filter(({ field }) => field === "price");
 
 function updateFilters(current, changes) {
   const next = new URLSearchParams(current);
@@ -76,6 +78,8 @@ export default function ProductList({
   paginated = false,
 }) {
   const headingId = useId();
+  const filtersId = useId();
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const headingRef = useRef(null);
   const { hash, key: locationKey, pathname } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -103,9 +107,13 @@ export default function ProductList({
     ? genderQuery
     : "";
   const priceRange = validatePriceRange(minPriceQuery, maxPriceQuery);
-  const hasFilters = Boolean(
-    categorySlug || brandSlug || minPriceQuery || maxPriceQuery || genderQuery,
-  );
+  const activeFilterCount = [
+    categorySlug,
+    brandSlug,
+    minPriceQuery || maxPriceQuery,
+    genderQuery,
+  ].filter(Boolean).length;
+  const hasFilters = activeFilterCount > 0;
   const categoryId = categoryFilter?.result.options?.find(
     ({ slug }) => slug === categorySlug,
   )?.id;
@@ -233,7 +241,56 @@ export default function ProductList({
         )}
       </div>
 
+      {paginated && (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-controls={filtersId}
+            onClick={() => setFiltersOpen((open) => !open)}
+            className="store-secondary px-3"
+          >
+            <Icon name="filter" className="size-4" />
+            Bộ lọc
+            {hasFilters && (
+              <span
+                className="grid size-6 place-items-center rounded-full bg-forest text-xs text-white"
+                aria-label={`${activeFilterCount} bộ lọc đang áp dụng`}
+              >
+                {activeFilterCount}
+              </span>
+            )}
+            <Icon
+              name="chevronDown"
+              className={`size-4 ${filtersOpen ? "rotate-180" : ""}`}
+            />
+          </button>
+          <div className="relative max-w-full">
+            <select
+              aria-label="Sắp xếp theo giá"
+              value={
+                priceSorts.some(({ value }) => value === order) ? order : ""
+              }
+              onChange={(event) => setFilters({ sort: event.target.value })}
+              className="store-secondary max-w-full cursor-pointer appearance-none pr-9 pl-3 text-left"
+            >
+              <option value="">Sắp xếp theo giá</option>
+              {priceSorts.map(({ value, label }) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <Icon
+              name="chevronDown"
+              className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2"
+            />
+          </div>
+        </div>
+      )}
       <div
+        id={filtersId}
+        hidden={paginated && !filtersOpen}
         className={`mt-4 grid gap-3 rounded-xl border border-ink/10 bg-white p-4 sm:grid-cols-2 sm:p-5 ${paginated ? "lg:grid-cols-4" : ""}`}
       >
         <form

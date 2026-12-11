@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { storeInformationPath } from "../utils/storeInformation.js";
 import Icon from "./ui/Icon.jsx";
 
 export default function PurchaseInfo() {
@@ -26,6 +27,12 @@ export default function PurchaseInfo() {
           </dt>
           <dd className="mt-2 text-sm leading-relaxed text-muted">
             Dự kiến giao theo địa chỉ nhận hàng ghi trên đơn.
+            <Link
+              to={storeInformationPath("van-chuyen")}
+              className="store-link mt-1 flex w-fit"
+            >
+              Xem chính sách vận chuyển
+            </Link>
           </dd>
         </div>
         <div className="min-w-0 p-4 sm:p-5">
@@ -34,8 +41,11 @@ export default function PurchaseInfo() {
           </dt>
           <dd className="mt-2 text-sm leading-relaxed text-muted">
             Xem ảnh, giá và tình trạng còn hàng trên trang chi tiết.
-            <Link to="/shop" className="store-link mt-1">
-              Xem thông tin sản phẩm
+            <Link
+              to={storeInformationPath("huong-dan-su-dung")}
+              className="store-link mt-1 flex w-fit"
+            >
+              Xem hướng dẫn sử dụng
             </Link>
           </dd>
         </div>

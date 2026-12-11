@@ -9,6 +9,8 @@ const paths = {
   ),
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
+  chevronDown: <path d="m6 9 6 6 6-6" />,
+  filter: <path d="M4 5h16l-6 7v6l-4 2v-8L4 5Z" />,
   search: (
     <>
       <circle cx="10.8" cy="10.8" r="6.3" />
