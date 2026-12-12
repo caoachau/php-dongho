@@ -1,6 +1,19 @@
 const paths = {
   arrow: <path d="M4 12h15m-6-6 6 6-6 6" />,
   back: <path d="M20 12H5m6 6-6-6 6-6" />,
+  chevronRight: <path d="m9 6 6 6-6 6" />,
+  edit: (
+    <path d="m13.5 6.5 4 4M5 19l4.5-1 10-10a2.8 2.8 0 0 0-4-4l-10 10L5 19Z" />
+  ),
+  location: (
+    <>
+      <path d="M19 10c0 4-7 10-7 10S5 14 5 10a7 7 0 1 1 14 0Z" />
+      <circle cx="12" cy="10" r="2.2" />
+    </>
+  ),
+  logout: <path d="M11 4H5v16h6m3-12 4 4-4 4m4-4H9" />,
+  orders: <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6m-6 4h6" />,
+  check: <path d="m5 12 4 4 10-10" />,
   bag: (
     <>
       <path d="M5 8h14l1 13H4L5 8Z" />

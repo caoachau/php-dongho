@@ -7,6 +7,16 @@ const apiClient = axios.create({
   headers: { Accept: "application/json" },
 });
 
+export function getCsrfCookie({ signal } = {}) {
+  const api = new URL(apiClient.defaults.baseURL, window.location.origin);
+  const url = new URL("/sanctum/csrf-cookie", api).href;
+  return apiClient.get(url, {
+    signal,
+    withCredentials: true,
+    withXSRFToken: true,
+  });
+}
+
 apiClient.interceptors.response.use(undefined, (error) => {
   if (!axios.isAxiosError(error) || axios.isCancel(error)) throw error;
   throw new Error(getApiErrorMessage(error), { cause: error });

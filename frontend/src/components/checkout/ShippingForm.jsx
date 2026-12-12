@@ -1,4 +1,8 @@
 import { useState } from "react";
+import {
+  isVietnamesePhone,
+  normalizeVietnamesePhone,
+} from "../../utils/phoneNumber.js";
 import Button from "../ui/Button.jsx";
 import FormField from "../ui/FormField.jsx";
 
@@ -58,8 +62,8 @@ function validate(form) {
     } else if (maxLength && value.length > maxLength) {
       errors[name] = `Vui lòng nhập tối đa ${maxLength} ký tự.`;
     } else if (name === "receiver_phone") {
-      const phone = value.replace(/[\s().-]/g, "").replace(/^\+84/, "0");
-      if (!/^0[1-9]\d{8,9}$/.test(phone)) {
+      const phone = normalizeVietnamesePhone(value);
+      if (!isVietnamesePhone(phone)) {
         errors[name] =
           "Nhập số điện thoại Việt Nam, ví dụ 0912345678 hoặc +84 912 345 678.";
       }
@@ -77,11 +81,17 @@ function validate(form) {
   return errors;
 }
 
-export default function ShippingForm() {
+export default function ShippingForm({
+  id,
+  submitting,
+  serverErrors,
+  onEdit,
+  onPlaceOrder,
+}) {
   const [errors, setErrors] = useState({});
   const [confirmed, setConfirmed] = useState(false);
 
-  function checkDetails(event) {
+  function submitDetails(event) {
     event.preventDefault();
     const form = event.currentTarget;
     const nextErrors = validate(form);
@@ -92,21 +102,34 @@ export default function ShippingForm() {
       requestAnimationFrame(() =>
         form.elements.namedItem(firstInvalid)?.focus(),
       );
+    if (!firstInvalid && event.nativeEvent.submitter?.value === "place-order") {
+      const values = new FormData(form);
+      const shipping = Object.fromEntries(
+        fields.map(({ name }) => [name, String(values.get(name) ?? "").trim()]),
+      );
+      shipping.receiver_phone = normalizeVietnamesePhone(
+        shipping.receiver_phone,
+      );
+      if (!shipping.note) delete shipping.note;
+      onPlaceOrder(shipping);
+    }
   }
 
   return (
     <form
+      id={id}
       noValidate
       aria-labelledby="checkout-shipping"
-      onSubmit={checkDetails}
+      onSubmit={submitDetails}
       onChange={(event) => {
         setConfirmed(false);
+        onEdit();
         if (Object.keys(errors).length)
           setErrors(validate(event.currentTarget));
       }}
-      className="min-w-0 rounded-2xl border border-ink/10 bg-white p-4 sm:p-6"
+      className="min-w-0 store-panel p-4 sm:p-6"
     >
-      <h2 id="checkout-shipping" className="font-serif text-2xl">
+      <h2 id="checkout-shipping" className="store-panel-title">
         Thông tin nhận hàng
       </h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -122,14 +145,19 @@ export default function ShippingForm() {
             <FormField
               {...field}
               name={name}
-              error={errors[name]}
+              disabled={submitting}
+              error={errors[name] ?? serverErrors?.[name]}
               className={field.as === "textarea" ? "resize-y py-2" : undefined}
             />
           </div>
         ))}
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Button type="submit" className="w-full sm:w-auto">
+        <Button
+          type="submit"
+          disabled={submitting}
+          className="w-full sm:w-auto"
+        >
           Kiểm tra thông tin
         </Button>
         <p role="status" className="text-sm font-medium text-forest">

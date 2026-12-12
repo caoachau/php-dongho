@@ -1,24 +1,23 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import { Link } from "react-router";
 import { useCatalogOptions } from "../hooks/useCatalogOptions.js";
-import { getProductImageUrl } from "../utils/getProductImageUrl.js";
+import activeBlue from "../assets/active-blue.webp";
+import classicCream from "../assets/classic-cream.webp";
+import fieldOlive from "../assets/field-olive.webp";
+import petitePearl from "../assets/petite-pearl.webp";
 import Button from "./ui/Button.jsx";
 import EmptyState from "./ui/EmptyState.jsx";
 import Icon from "./ui/Icon.jsx";
 
-const categoryPhotos = {
-  "dong-ho-thoi-trang": "petite-pearl",
-  "dong-ho-the-thao": "active-blue",
-  "dong-ho-co-dien": "classic-cream",
-  "dong-ho-da-ngoai": "field-olive",
-};
+const categoryPhotos = new Map([
+  ["dong-ho-thoi-trang", petitePearl],
+  ["dong-ho-the-thao", activeBlue],
+  ["dong-ho-co-dien", classicCream],
+  ["dong-ho-da-ngoai", fieldOlive],
+]);
 
 function CategoryTile({ category }) {
-  const [imageFailed, setImageFailed] = useState(false);
-  const photo = categoryPhotos[category.slug];
-  const image = photo
-    ? getProductImageUrl({ image_url: `products/demo/${photo}.webp` })
-    : undefined;
+  const image = categoryPhotos.get(category.slug);
 
   return (
     <Link
@@ -26,23 +25,18 @@ function CategoryTile({ category }) {
         pathname: "/shop",
         search: new URLSearchParams({ category: category.slug }).toString(),
       }}
-      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-ink/10 bg-white transition-colors hover:border-bronze/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
+      className="group flex h-full min-w-0 flex-col overflow-hidden store-panel motion-safe:transition-colors hover:border-bronze/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze"
     >
       {image && (
         <div className="relative grid aspect-[5/4] place-items-center bg-stone">
-          {imageFailed ? (
-            <Icon name="watch" className="size-8 text-muted" />
-          ) : (
-            <img
-              src={image}
-              alt=""
-              width="640"
-              height="640"
-              loading="lazy"
-              onError={() => setImageFailed(true)}
-              className="absolute inset-0 size-full object-cover transition-transform motion-safe:group-hover:scale-105"
-            />
-          )}
+          <img
+            src={image}
+            alt=""
+            width="640"
+            height="640"
+            loading="lazy"
+            className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105"
+          />
         </div>
       )}
       <span className="flex min-h-14 flex-1 items-center justify-between gap-2 px-3 py-2 text-sm font-semibold sm:px-4 sm:text-base wrap-anywhere text-ink group-hover:text-bronze">

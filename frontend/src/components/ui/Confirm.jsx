@@ -7,6 +7,7 @@ export default function Confirm({
   description,
   onCancel,
   onConfirm,
+  children,
   confirmLabel = "Xác nhận",
   cancelLabel = "Hủy",
   pending = false,
@@ -35,12 +36,9 @@ export default function Confirm({
         event.preventDefault();
         if (!pending) onCancel();
       }}
-      className="m-auto max-h-[90dvh] w-11/12 max-w-md overflow-y-auto rounded-2xl border border-ink/10 bg-white p-5 text-ink shadow-lg backdrop:bg-ink/50 sm:p-6"
+      className="m-auto max-h-[90dvh] w-11/12 max-w-md overflow-y-auto store-panel p-5 text-ink shadow-lg backdrop:bg-ink/50 sm:p-6"
     >
-      <h2
-        id={titleId}
-        className="text-xl font-semibold wrap-anywhere text-bronze"
-      >
+      <h2 id={titleId} className="store-panel-title wrap-anywhere">
         {title}
       </h2>
       {description && (
@@ -48,6 +46,7 @@ export default function Confirm({
           {description}
         </p>
       )}
+      {children}
       <div className="mt-5 flex flex-wrap justify-end gap-2">
         <button
           ref={cancelRef}

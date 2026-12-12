@@ -4,10 +4,13 @@ import RequireMember from "./layouts/RequireMember.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
 import CartPage from "./pages/CartPage.jsx";
 import CheckoutPage from "./pages/CheckoutPage.jsx";
+import CheckoutSuccessPage from "./pages/CheckoutSuccessPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import MemberPage from "./pages/MemberPage.jsx";
+import MemberOrdersPage from "./pages/MemberOrdersPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
+import OrderLookupPage from "./pages/OrderLookupPage.jsx";
 import ProductDetailPage from "./pages/ProductDetailPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import ShopPage from "./pages/ShopPage.jsx";
@@ -28,10 +31,17 @@ export default function App() {
         />
         <Route path="cart" element={<CartPage />} />
         <Route path="checkout" element={<CheckoutPage />} />
+        <Route path="checkout/success" element={<CheckoutSuccessPage />} />
+        <Route path="orders/lookup" element={<OrderLookupPage />} />
         <Route path="member/login" element={<LoginPage />} />
         <Route path="member/register" element={<RegisterPage />} />
         <Route element={<RequireMember />}>
           <Route path="member" element={<MemberPage />} />
+          <Route path="member/orders" element={<MemberOrdersPage />} />
+          <Route
+            path="member/orders/:orderCode"
+            element={<MemberOrdersPage />}
+          />
         </Route>
         <Route element={<RequireMember adminOnly />}>
           <Route path="admin" element={<AdminPage />} />

@@ -12,7 +12,7 @@ export default function ProductImage({
 
   return (
     <div
-      className={`relative grid place-items-center overflow-hidden bg-stone ${className}`}
+      className={`relative grid place-items-center overflow-hidden bg-stone bg-[radial-gradient(ellipse_at_center,#f7f5f0,transparent_72%)] ${className}`}
     >
       {src && !failed ? (
         <img

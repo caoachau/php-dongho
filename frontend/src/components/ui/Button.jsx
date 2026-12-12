@@ -18,7 +18,7 @@ export default function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`min-h-11 rounded-lg px-4 py-2 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze disabled:cursor-not-allowed disabled:opacity-60 ${colors} ${className}`}
+      className={`store-action text-white ${colors} ${className}`}
     >
       {loading ? loadingText : children}
     </button>

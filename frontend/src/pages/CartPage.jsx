@@ -60,7 +60,7 @@ function CartLine({ item, selected, onToggle, onRemove }) {
   }
 
   return (
-    <li className="grid min-w-0 grid-cols-[auto_4rem_minmax(0,1fr)] items-start gap-2 rounded-xl border border-ink/10 bg-white p-3 sm:grid-cols-[auto_5.5rem_minmax(0,1fr)_auto] sm:gap-4 sm:p-4">
+    <li className="grid min-w-0 grid-cols-[auto_4rem_minmax(0,1fr)] store-panel items-start gap-2 p-3 sm:grid-cols-[auto_5.5rem_minmax(0,1fr)_auto] sm:gap-4 sm:p-4">
       <label className="grid size-11 cursor-pointer place-items-center rounded-lg focus-within:ring-2 focus-within:ring-bronze">
         <input
           type="checkbox"
@@ -235,7 +235,7 @@ export default function CartPage() {
       ) : (
         <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,21rem)]">
           <div className="min-w-0">
-            <label className="mb-3 flex min-h-11 items-center gap-2 rounded-xl border border-ink/10 bg-white px-4 text-sm font-medium">
+            <label className="store-panel mb-3 flex min-h-11 items-center gap-2 px-4 text-sm font-medium">
               <input
                 type="checkbox"
                 className="size-4 accent-forest"
@@ -276,11 +276,11 @@ export default function CartPage() {
           <aside
             id="cart-summary-panel"
             aria-labelledby="cart-summary"
-            className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-ink/10 bg-white px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-lg sm:px-8 lg:sticky lg:top-5 lg:bottom-auto lg:block lg:rounded-2xl lg:border lg:p-6 lg:shadow-none"
+            className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-ink/10 bg-white px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-lg sm:px-8 lg:sticky lg:top-5 lg:bottom-auto lg:block lg:rounded-2xl lg:border lg:p-6 lg:shadow-store-panel"
           >
             <h2
               id="cart-summary"
-              className="sr-only font-serif text-2xl lg:not-sr-only"
+              className="store-panel-title sr-only lg:not-sr-only"
             >
               Tóm tắt giỏ hàng
             </h2>

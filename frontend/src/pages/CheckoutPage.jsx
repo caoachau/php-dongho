@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { useCart } from "../components/cart/cartContext.js";
 import ProductImage from "../components/ProductImage.jsx";
 import ShippingForm from "../components/checkout/ShippingForm.jsx";
@@ -9,7 +9,9 @@ import Confirm from "../components/ui/Confirm.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import Icon from "../components/ui/Icon.jsx";
 import {
+  checkoutOrderEnabled,
   checkoutQuoteEnabled,
+  createCheckoutOrder,
   getCheckoutQuote,
 } from "../services/checkout.js";
 import { getProductForPurchase } from "../services/products.js";
@@ -42,10 +44,23 @@ function CheckoutReview({
   backTo,
   backLabel,
 }) {
+  const shippingFormId = useId();
+  const navigate = useNavigate();
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState({ status: "loading" });
   const [confirmRemoval, setConfirmRemoval] = useState(false);
   const [quoteResult, setQuoteResult] = useState(null);
+  const [submission, setSubmission] = useState({ status: "idle" });
+  const orderInFlight = useRef(false);
+  const orderAttempt = useRef(null);
+  const mounted = useRef(false);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -76,8 +91,8 @@ function CheckoutReview({
     return () => controller.abort();
   }, [attempt, requests]);
 
-  const quoteItems = useMemo(() => {
-    if (!checkoutQuoteEnabled || result.status !== "ready") return null;
+  const orderItems = useMemo(() => {
+    if (result.status !== "ready") return null;
     const items = result.products.map((product, index) => {
       const units = quantity ?? requests[index].quantity;
       const price = getNonNegativeNumber(product?.price);
@@ -88,6 +103,7 @@ function CheckoutReview({
     });
     return items.every(Boolean) ? items : null;
   }, [quantity, requests, result]);
+  const quoteItems = checkoutQuoteEnabled ? orderItems : null;
 
   useEffect(() => {
     if (!quoteItems) return;
@@ -157,11 +173,68 @@ function CheckoutReview({
     : checkoutQuoteEnabled
       ? quote
       : { subtotal, shippingFee: 0, total: subtotal };
+  const submitting = submission.status === "submitting";
+  const canSubmit = checkoutOrderEnabled && Boolean(orderItems && totals);
+
+  async function placeOrder(shipping) {
+    if (!canSubmit || orderInFlight.current) return;
+    orderInFlight.current = true;
+    setSubmission({ status: "submitting" });
+    try {
+      const payload = { ...shipping, items: orderItems, payment_method: "cod" };
+      const serialized = JSON.stringify(payload);
+      if (orderAttempt.current?.payload !== serialized) {
+        orderAttempt.current = { payload: serialized, id: crypto.randomUUID() };
+      }
+      const order = await createCheckoutOrder(payload, orderAttempt.current.id);
+      if (!mounted.current) return;
+      navigate("/checkout/success", {
+        replace: true,
+        state: {
+          order: {
+            ...order,
+            estimatedTotal: totals.total,
+            quantity: orderItems.reduce((sum, item) => sum + item.quantity, 0),
+          },
+        },
+      });
+    } catch (error) {
+      const response = error.cause?.response;
+      const errors = response?.status === 422 ? response.data?.errors : null;
+      const fieldErrors = Object.fromEntries(
+        Object.entries(errors ?? {}).map(([field, messages]) => [
+          field,
+          Array.isArray(messages) ? messages.join(" ") : messages,
+        ]),
+      );
+      setSubmission({
+        status: "error",
+        fieldErrors,
+        message:
+          Object.entries(fieldErrors).find(([field]) =>
+            /^(items(?:\.|$)|payment_method$)/.test(field),
+          )?.[1] ??
+          (errors
+            ? "Vui lòng kiểm tra thông tin đặt hàng."
+            : response?.data?.message || error.message),
+      });
+      orderInFlight.current = false;
+    }
+  }
 
   return (
     <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="min-w-0 space-y-5">
-        <ShippingForm />
+        <ShippingForm
+          id={shippingFormId}
+          submitting={submitting}
+          serverErrors={submission.fieldErrors}
+          onEdit={() => {
+            if (submission.status === "error")
+              setSubmission({ status: "idle" });
+          }}
+          onPlaceOrder={placeOrder}
+        />
         {result.status === "loading" ? (
           <p role="status" className="text-muted">
             Đang kiểm tra giá và tồn kho…
@@ -175,9 +248,9 @@ function CheckoutReview({
         ) : (
           <section
             aria-labelledby="checkout-items"
-            className="min-w-0 rounded-2xl border border-ink/10 bg-white p-4 sm:p-6"
+            className="min-w-0 store-panel p-4 sm:p-6"
           >
-            <h2 id="checkout-items" className="font-serif text-2xl">
+            <h2 id="checkout-items" className="store-panel-title">
               Sản phẩm đặt mua
             </h2>
             <ul className="mt-3 divide-y divide-ink/10">
@@ -187,7 +260,7 @@ function CheckoutReview({
                   product,
                   units,
                   price,
-                amount,
+                  amount,
                   stock,
                   priceChanged,
                   stockChanged,
@@ -239,6 +312,7 @@ function CheckoutReview({
                             <button
                               type="button"
                               aria-label="Giảm số lượng"
+                              disabled={submitting}
                               onClick={() => {
                                 if (units === 1) setConfirmRemoval(true);
                                 else onQuantityChange(units - 1);
@@ -253,7 +327,9 @@ function CheckoutReview({
                             <button
                               type="button"
                               aria-label="Tăng số lượng"
-                              disabled={Boolean(issue) || units >= stock}
+                              disabled={
+                                submitting || Boolean(issue) || units >= stock
+                              }
                               onClick={() => onQuantityChange(units + 1)}
                               className={quantityButton}
                             >
@@ -279,8 +355,8 @@ function CheckoutReview({
         )}
       </div>
       {result.status === "ready" && (
-        <aside className="self-start rounded-2xl border border-ink/10 bg-white p-5">
-          <h2 className="font-serif text-2xl">Tóm tắt đơn hàng</h2>
+        <aside className="self-start store-panel p-5">
+          <h2 className="store-panel-title">Tóm tắt đơn hàng</h2>
           <dl className="mt-4 space-y-3 text-sm">
             <div className="flex flex-wrap justify-between gap-2">
               <dt>Tiền hàng</dt>
@@ -315,18 +391,38 @@ function CheckoutReview({
               Chưa xác nhận được tổng thanh toán. Hãy kiểm tra lại.
             </p>
           )}
-          <button type="button" onClick={refresh} className="store-link mt-2">
+          <button
+            type="button"
+            onClick={refresh}
+            disabled={submitting}
+            className="store-link mt-2"
+          >
             Kiểm tra lại giá và tồn kho
           </button>
-          <p className="mt-4 border-t border-ink/10 pt-3 text-sm text-muted">
-            Tạo đơn và thanh toán sẽ khả dụng khi API đặt hàng được kết nối.
-          </p>
+          {!checkoutOrderEnabled && (
+            <p className="mt-4 border-t border-ink/10 pt-3 text-sm text-muted">
+              API đặt hàng chưa được kết nối.
+            </p>
+          )}
+          {submission.status === "error" && (
+            <p role="alert" className="mt-3 text-sm text-red-800">
+              {submission.message}
+            </p>
+          )}
           {hasIssue ? (
             <Link to={backTo} className="store-primary mt-4 w-full">
               {backLabel}
             </Link>
           ) : (
-            <Button disabled className="mt-4 w-full">
+            <Button
+              type="submit"
+              form={shippingFormId}
+              value="place-order"
+              disabled={!canSubmit}
+              loading={submitting}
+              loadingText="Đang đặt hàng…"
+              className="mt-4 w-full"
+            >
               Đặt hàng
             </Button>
           )}

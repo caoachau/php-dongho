@@ -16,7 +16,7 @@ export default function ProductCard({ product, to, heading: Heading = "h3" }) {
   const saleDisabled = isSaleDisabled(product.status);
 
   return (
-    <article className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-ink/10 bg-white transition-colors hover:border-bronze/40 focus-within:ring-2 focus-within:ring-bronze">
+    <article className="group relative flex h-full min-w-0 flex-col store-panel overflow-hidden motion-safe:transition-shadow hover:border-bronze/40 hover:shadow-md focus-within:ring-2 focus-within:ring-bronze">
       <div className="relative">
         <ProductImage
           key={image}
@@ -36,18 +36,23 @@ export default function ProductCard({ product, to, heading: Heading = "h3" }) {
           </div>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
-        <Heading className="text-sm leading-snug font-semibold wrap-anywhere text-ink sm:text-base">
+      <div className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
+        {product.brand?.name && (
+          <p className="text-xs leading-snug text-muted">
+            {product.brand.name}
+          </p>
+        )}
+        <Heading className="text-base leading-snug font-semibold wrap-anywhere text-ink sm:text-lg">
           {name}
         </Heading>
-        <p className="text-sm font-semibold wrap-anywhere text-bronze sm:text-base">
+        <p className="text-base font-semibold tabular-nums wrap-anywhere text-bronze">
           {formatPrice(price)}
         </p>
         {to && (
           <Link
             to={to}
             aria-label={`Xem chi tiết ${name}`}
-            className="store-link mt-auto w-fit after:absolute after:inset-0"
+            className="store-link mt-auto w-fit gap-1.5 after:absolute after:inset-0"
           >
             Xem chi tiết
             <Icon name="arrow" className="size-4 shrink-0" />

@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate } from "react-router";
 import { useMemberSession } from "../components/cart/sessionContext.js";
 import Button from "../components/ui/Button.jsx";
 import FormField from "../components/ui/FormField.jsx";
-import Icon from "../components/ui/Icon.jsx";
+import AccountAccess from "../components/AccountAccess.jsx";
 import { registerMember } from "../services/member.js";
 
 const fields = [
@@ -103,16 +103,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <section
-      className="mx-auto max-w-xl rounded-2xl border border-ink/10 bg-white p-5 sm:p-10"
-      aria-labelledby="registration-title"
-    >
-      <div className="grid size-12 place-items-center rounded-full bg-stone text-forest">
-        <Icon name="user" className="size-6" />
-      </div>
-      <h1 id="registration-title" className="store-title mt-4">
-        Đăng ký tài khoản
-      </h1>
+    <AccountAccess id="registration-title" title="Đăng ký tài khoản">
       {!session.enabled && (
         <p className="mt-3 text-sm text-muted">
           Đăng ký sẽ khả dụng khi máy chủ tài khoản được kết nối.
@@ -167,12 +158,12 @@ export default function RegisterPage() {
           Đăng ký
         </Button>
       </form>
-      <div className="mt-4 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+      <div className="mt-5 flex flex-wrap items-center gap-x-2 border-t border-ink/10 pt-2 text-sm text-muted">
         <span>Đã có tài khoản?</span>
         <Link to="/member/login" className="store-link">
           Đăng nhập
         </Link>
       </div>
-    </section>
+    </AccountAccess>
   );
 }

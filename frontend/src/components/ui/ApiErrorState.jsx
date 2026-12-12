@@ -8,11 +8,11 @@ export default function ApiErrorState({
   heading: Heading = "h3",
 }) {
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-red-800/20 bg-red-50 p-4 sm:p-5">
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-red-800/20 bg-red-50 p-4 sm:p-5">
       <div className="min-w-0 flex-1 basis-52 wrap-anywhere">
         {retrying ? (
           <p role="status" className="font-semibold text-ink">
-            Đang tải lại danh sách…
+            Đang thử lại…
           </p>
         ) : (
           <div role="alert">

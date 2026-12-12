@@ -33,7 +33,7 @@ export default function AppLayout() {
             <main
               id="main-content"
               tabIndex={-1}
-              className="store-container flex-1 py-7 sm:py-11"
+              className="store-container flex-1 py-6 sm:py-9 lg:py-10"
             >
               <Outlet />
             </main>

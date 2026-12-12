@@ -43,7 +43,7 @@ export default function FeaturedProducts() {
       )}
 
       {result.status === "error" && (
-        <div className="mt-4 rounded-2xl border border-ink/10 bg-white p-4">
+        <div className="mt-4 store-panel p-4">
           <p role="alert" className="text-red-800">
             {result.message}
           </p>

@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation } from "react-router";
 import { useMemberSession } from "../components/cart/sessionContext.js";
 import Button from "../components/ui/Button.jsx";
 import FormField from "../components/ui/FormField.jsx";
-import Icon from "../components/ui/Icon.jsx";
+import AccountAccess from "../components/AccountAccess.jsx";
 
 function getReturnPath(value) {
   if (typeof value !== "string" || !value.startsWith("/")) return "/member";
@@ -12,7 +12,9 @@ function getReturnPath(value) {
     const path = target.pathname.replace(/\/+$/, "").toLowerCase();
     if (
       target.origin === window.location.origin &&
-      (path === "/member" || path === "/admin")
+      (path === "/member" ||
+        path === "/admin" ||
+        /^\/member\/orders(?:\/[^/]+)?$/.test(path))
     ) {
       return `${target.pathname}${target.search}${target.hash}`;
     }
@@ -62,16 +64,7 @@ export default function LoginPage() {
   }
 
   return (
-    <section
-      className="mx-auto max-w-xl rounded-2xl border border-ink/10 bg-white p-5 sm:p-10"
-      aria-labelledby="login-title"
-    >
-      <div className="grid size-12 place-items-center rounded-full bg-stone text-forest">
-        <Icon name="user" className="size-6" />
-      </div>
-      <h1 id="login-title" className="store-title mt-4">
-        Đăng nhập
-      </h1>
+    <AccountAccess id="login-title" title="Đăng nhập">
       {state?.registrationComplete && (
         <p role="status" className="mt-3 font-medium text-forest">
           Đăng ký thành công. Hãy đăng nhập để tiếp tục.
@@ -134,12 +127,12 @@ export default function LoginPage() {
           Đăng nhập
         </Button>
       </form>
-      <div className="mt-4 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+      <div className="mt-5 flex flex-wrap items-center gap-x-2 border-t border-ink/10 pt-2 text-sm text-muted">
         <span>Chưa có tài khoản?</span>
         <Link to="/member/register" className="store-link">
           Đăng ký
         </Link>
       </div>
-    </section>
+    </AccountAccess>
   );
 }

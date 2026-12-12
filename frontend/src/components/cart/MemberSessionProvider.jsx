@@ -4,6 +4,7 @@ import {
   memberApiEnabled,
   signIn,
   signOut,
+  updateMemberProfile,
 } from "../../services/member.js";
 import { SessionContext } from "./sessionContext.js";
 
@@ -48,6 +49,19 @@ export default function MemberSessionProvider({ children }) {
     expire();
   }
 
+  async function saveProfile(details) {
+    const user = await updateMemberProfile(details);
+    if (String(user.id) !== String(session.user?.id)) {
+      throw new Error("API trả về hồ sơ của tài khoản khác.");
+    }
+    setSession((current) =>
+      current.status === "member" && String(current.user.id) === String(user.id)
+        ? { status: "member", user }
+        : current,
+    );
+    return user;
+  }
+
   return (
     <SessionContext.Provider
       value={{
@@ -55,6 +69,7 @@ export default function MemberSessionProvider({ children }) {
         enabled: memberApiEnabled,
         login,
         logout,
+        saveProfile,
         expire,
         retry,
       }}

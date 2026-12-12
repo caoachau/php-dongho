@@ -1,4 +1,4 @@
-import apiClient from "./apiClient.js";
+import apiClient, { getCsrfCookie } from "./apiClient.js";
 import { getProductImageUrl } from "../utils/getProductImageUrl.js";
 import { getProductSlug } from "../utils/productPaths.js";
 import {
@@ -11,53 +11,57 @@ export const memberApiEnabled =
 
 const credentials = { withCredentials: true, withXSRFToken: true };
 
-function authUrl(path) {
-  const api = new URL(apiClient.defaults.baseURL, window.location.origin);
-  return new URL(path, api).href;
-}
-
 export function isExpiredSession(error) {
   return [401, 419].includes(error?.cause?.response?.status);
 }
 
+function readMember(data) {
+  const user = data?.data ?? data;
+  if (!isId(user?.id)) throw new Error("API trả về tài khoản không hợp lệ.");
+  return user;
+}
+
 export async function getMember({ signal } = {}) {
   try {
-    const { data } = await apiClient.get("/user", { ...credentials, signal });
-    const user = data?.data ?? data;
-    if (!isId(user?.id)) throw new Error("API trả về tài khoản không hợp lệ.");
-    return user;
+    const { data } = await apiClient.get("/me", { ...credentials, signal });
+    return readMember(data);
   } catch (error) {
     if (isExpiredSession(error)) return null;
     throw error;
   }
 }
 
+export async function updateMemberProfile(details) {
+  await getCsrfCookie();
+  const { data } = await apiClient.patch("/me", details, credentials);
+  const user = readMember(data);
+  if (Object.keys(details).some((field) => user[field] !== details[field])) {
+    throw new Error("Chưa xác nhận được hồ sơ đã lưu. Vui lòng thử lại.");
+  }
+  return user;
+}
+
 export async function signIn(form) {
-  await apiClient.get(authUrl("/sanctum/csrf-cookie"), credentials);
-  await apiClient.post(authUrl("/login"), form, credentials);
+  await getCsrfCookie();
+  await apiClient.post("/login", form, credentials);
   const user = await getMember();
   if (!user) throw new Error("Không xác nhận được phiên đăng nhập.");
   return user;
 }
 
 export async function signOut() {
-  const url = authUrl("/logout");
   try {
-    await apiClient.post(url, null, credentials);
+    await apiClient.post("/logout", null, credentials);
   } catch (error) {
     if (error.cause?.response?.status !== 419) throw error;
-    await apiClient.get(authUrl("/sanctum/csrf-cookie"), credentials);
-    await apiClient.post(url, null, credentials);
+    await getCsrfCookie();
+    await apiClient.post("/logout", null, credentials);
   }
 }
 
 export async function registerMember(form) {
-  await apiClient.get(authUrl("/sanctum/csrf-cookie"), credentials);
-  const response = await apiClient.post(
-    authUrl("/register"),
-    form,
-    credentials,
-  );
+  await getCsrfCookie();
+  const response = await apiClient.post("/register", form, credentials);
   if (response.headers["content-type"]?.includes("text/html")) {
     throw new Error("Máy chủ chưa trả về kết quả đăng ký hợp lệ.");
   }

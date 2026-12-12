@@ -10,12 +10,15 @@ const footerLink =
 
 export default function SiteFooter() {
   return (
-    <footer id="site-footer" className="border-t-2 border-bronze bg-forest text-canvas">
+    <footer
+      id="site-footer"
+      className="border-t-2 border-bronze bg-forest text-canvas"
+    >
       <div className="store-container grid gap-8 py-9 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,3fr)] lg:gap-12 lg:py-12">
         <div className="min-w-0">
           <Link
             to="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-md font-serif text-2xl tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md font-serif text-xl leading-snug font-medium tracking-tight sm:text-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas"
           >
             <span className="grid size-10 shrink-0 place-items-center rounded-full border border-canvas/35">
               <Icon name="watch" className="size-5" />
@@ -59,6 +62,9 @@ export default function SiteFooter() {
             </Link>
             <Link to="/cart" className={footerLink}>
               Giỏ hàng
+            </Link>
+            <Link to="/orders/lookup" className={footerLink}>
+              Tra cứu đơn hàng
             </Link>
             <Link to="/member" className={footerLink}>
               Tài khoản

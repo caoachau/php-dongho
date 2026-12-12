@@ -21,9 +21,6 @@ export default defineConfig(({ mode, command }) => {
         "/api": { target, changeOrigin: true },
         "/storage": { target, changeOrigin: true },
         "/sanctum": { target, changeOrigin: true },
-        "/login": { target, changeOrigin: true },
-        "/logout": { target, changeOrigin: true },
-        "/register": { target, changeOrigin: true },
       },
     },
   };

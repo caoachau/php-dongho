@@ -33,7 +33,11 @@ export default function ProductGallery({ product }) {
           }
           priority
           onImageError={() => markFailed(active)}
-          className="aspect-square rounded-2xl border border-ink/10"
+          className={
+            active
+              ? "aspect-square rounded-2xl border border-ink/10"
+              : "min-h-36 rounded-2xl border border-ink/10 md:aspect-[4/3]"
+          }
         />
       </div>
       {images.length > 1 && (

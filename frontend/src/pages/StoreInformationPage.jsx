@@ -16,18 +16,15 @@ export default function StoreInformationPage() {
 
   return (
     <>
-      <nav
-        className="mb-4 flex flex-wrap items-center gap-x-2 text-sm text-muted"
-        aria-label="Vị trí hiện tại"
-      >
+      <nav className="store-breadcrumb" aria-label="Vị trí hiện tại">
         <Link to="/" className="store-link shrink-0">
           Trang chủ
         </Link>
-        <span aria-hidden="true">/</span>
+        <Icon name="chevronRight" className="size-3" />
         <span aria-current="page">{group.title}</span>
       </nav>
 
-      <header className="rounded-2xl border-b-4 border-bronze bg-forest px-5 py-8 text-canvas sm:px-9 sm:py-12 lg:px-12">
+      <header className="store-banner px-5 py-7 sm:px-9 sm:py-10">
         <h1 className="store-title max-w-4xl wrap-anywhere text-canvas">
           {page.title}
         </h1>
@@ -37,7 +34,7 @@ export default function StoreInformationPage() {
       </header>
 
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-7">
-        <article className="min-w-0 rounded-2xl border border-ink/10 bg-white p-5 sm:p-8 lg:p-10">
+        <article className="min-w-0 store-panel p-5 sm:p-8 lg:p-10">
           {page.notice && (
             <div className="mb-6 flex items-start gap-3 rounded-lg border border-bronze/20 bg-canvas px-4 py-3 text-sm leading-relaxed text-ink">
               <Icon
@@ -115,7 +112,7 @@ export default function StoreInformationPage() {
 
         <nav
           aria-label={group.title}
-          className="min-w-0 rounded-2xl border border-ink/10 bg-stone p-4 sm:p-5 lg:sticky lg:top-5"
+          className="store-panel p-4 sm:p-5 lg:sticky lg:top-5"
         >
           <h2 className="font-serif text-xl">{group.title}</h2>
           <ul className="mt-2 space-y-1">

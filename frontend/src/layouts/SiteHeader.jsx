@@ -6,6 +6,7 @@ import Icon from "../components/ui/Icon.jsx";
 const navigation = [
   { to: "/", label: "Trang chủ" },
   { to: "/shop", label: "Cửa hàng" },
+  { to: "/orders/lookup", label: "Tra cứu đơn" },
   { to: "/member", label: "Thành viên" },
 ];
 
@@ -58,7 +59,7 @@ export default function SiteHeader() {
         <Link
           to="/"
           onClick={closeMenu}
-          className="col-start-1 row-start-1 inline-flex min-h-11 w-fit min-w-0 items-center gap-2 rounded-lg font-serif text-[1.4rem] leading-none tracking-tight text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze sm:text-2xl"
+          className="col-start-1 row-start-1 inline-flex min-h-11 w-fit min-w-0 items-center gap-2 rounded-lg font-serif text-lg leading-tight font-medium tracking-tight text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze sm:text-2xl"
         >
           <span className="grid size-9 shrink-0 place-items-center rounded-full border border-bronze/30 text-bronze">
             <Icon name="watch" className="size-5" />
@@ -108,7 +109,7 @@ export default function SiteHeader() {
             defaultValue={searchQuery}
             aria-label="Tìm nhanh sản phẩm theo tên hoặc SKU"
             placeholder="Tìm tên đồng hồ hoặc SKU…"
-            className="min-h-11 min-w-0 flex-1 rounded-lg px-3 text-sm text-ink placeholder:text-muted focus:outline-none"
+            className="min-h-11 min-w-0 flex-1 rounded-lg px-3 text-base text-ink placeholder:text-muted focus:outline-none"
           />
           <button
             type="submit"
@@ -122,15 +123,15 @@ export default function SiteHeader() {
         <nav
           id={navigationId}
           aria-label="Điều hướng chính"
-          className={`col-span-full row-start-3 flex-col gap-1 border-t border-ink/10 pt-2 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:flex lg:flex-row lg:flex-wrap lg:justify-center lg:gap-3 lg:border-t-0 lg:pt-0 ${menuOpen ? "flex" : "hidden"}`}
+          className={`col-span-full row-start-3 flex-col gap-1 border-t border-ink/10 pt-2 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:flex lg:flex-row lg:flex-wrap lg:justify-center lg:gap-1 lg:border-t-0 xl:gap-2 lg:pt-0 ${menuOpen ? "flex" : "hidden"}`}
         >
           {navigation.map(({ to, label }) => (
             <NavLink
               key={to}
               to={to}
-              end
+              end={to !== "/member"}
               onClick={closeMenu}
-              className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-muted hover:bg-canvas hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze aria-[current=page]:bg-stone aria-[current=page]:font-semibold aria-[current=page]:text-forest"
+              className="flex min-h-11 items-center rounded-md px-2.5 text-sm font-medium text-muted hover:bg-canvas hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze aria-[current=page]:bg-stone aria-[current=page]:font-semibold aria-[current=page]:text-forest"
             >
               {label}
             </NavLink>

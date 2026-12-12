@@ -1,6 +1,6 @@
 # Style guide frontend PHP Đồng Hồ
 
-Dùng bảng màu nền kem, chữ xanh than và điểm nhấn đồng cho UI kit. Giao diện dùng font sans-serif hệ thống, khoảng cách theo thang Tailwind và bố cục ưu tiên màn hình nhỏ. Các token màu nằm trong [theme Tailwind](../frontend/src/styles.css).
+Dùng bảng màu nền kem, chữ xanh than và điểm nhấn đồng cho UI kit. Giao diện dùng Source Sans 3 cho nội dung, Lora cho tiêu đề và bố cục ưu tiên màn hình nhỏ. Các token màu nằm trong [theme Tailwind](../frontend/src/styles.css).
 
 ## Màu sắc
 
@@ -15,12 +15,12 @@ Dùng `border-ink/10` cho viền thẻ. Chữ trắng trên nền đồng có đ
 
 ## Kiểu chữ
 
-Dùng `font-sans` của Tailwind cho toàn trang. Stack ưu tiên font hệ thống và có Segoe UI, Roboto, Noto Sans cùng các font dự phòng. [Tài liệu font-family của Tailwind](https://tailwindcss.com/docs/font-family)
+Dùng `font-sans` cho nội dung, điều hướng và form. Dùng `font-serif` cho tiêu đề. Hai font có bộ ký tự tiếng Việt, được tải từ [asset của frontend](../frontend/public/fonts) và khai báo tại [typefaces.css](../frontend/src/typefaces.css).
 
 | Vai trò               | Kích thước                  | Utility                                         |
 | --------------------- | --------------------------- | ----------------------------------------------- |
-| Tiêu đề trang         | 30 px, từ `sm` là 36 px     | `text-3xl sm:text-4xl font-bold tracking-tight` |
-| Tiêu đề mục           | 20 px                       | `text-xl font-semibold`                         |
+| Tiêu đề trang         | 30, 36 hoặc 48 px          | `store-title` |
+| Tiêu đề mục           | 20 hoặc 24 px              | `store-panel-title`                         |
 | Nội dung              | 16 px, chiều cao dòng 26 px | `text-base leading-relaxed`                     |
 | Nút và mục điều hướng | 16 px                       | `text-base font-medium`                         |
 
@@ -37,7 +37,7 @@ Thang khoảng cách dùng bước `0.25rem` (4 px ở cỡ chữ gốc 16 px).
 | Lề dọc của trang                      | `py-12 sm:py-20` | 48 px, từ `sm` là 80 px |
 | Lề trong của thẻ                      | `p-6 sm:p-10`    | 24 px, từ `sm` là 40 px |
 
-Khối nội dung chính dùng `mx-auto max-w-3xl` để căn giữa với chiều rộng tối đa `48rem`. Dùng `rounded-2xl shadow-sm` cho thẻ và `rounded-lg` cho nút. Xem cách áp dụng trong [AppLayout](../frontend/src/layouts/AppLayout.jsx) và [PageIntro](../frontend/src/components/PageIntro.jsx).
+Khối nội dung chính dùng `mx-auto max-w-3xl` để căn giữa với chiều rộng tối đa `48rem`. Dùng `store-panel` cho thẻ và `Button` hoặc `store-primary` cho thao tác chính. Xem cách áp dụng trong [AppLayout](../frontend/src/layouts/AppLayout.jsx) và [PageIntro](../frontend/src/components/PageIntro.jsx).
 
 ## Breakpoint
 

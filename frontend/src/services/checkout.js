@@ -1,8 +1,28 @@
-import apiClient from "./apiClient.js";
+import apiClient, { getCsrfCookie } from "./apiClient.js";
 import { getNonNegativeNumber } from "../utils/productValues.js";
 
 const quotePath = import.meta.env.VITE_CHECKOUT_QUOTE_PATH?.trim();
 export const checkoutQuoteEnabled = Boolean(quotePath);
+
+const orderPath = import.meta.env.VITE_CHECKOUT_ORDER_PATH?.trim();
+export const checkoutOrderEnabled = Boolean(orderPath);
+
+export async function createCheckoutOrder(payload, requestId) {
+  await getCsrfCookie();
+  const { data } = await apiClient.post(orderPath, payload, {
+    withCredentials: true,
+    withXSRFToken: true,
+    headers: { "Idempotency-Key": requestId },
+  });
+  const order = data?.data ?? data;
+  if (typeof order?.order_code !== "string" || !order.order_code.trim()) {
+    throw new Error("Chưa xác nhận được mã đơn hàng. Vui lòng thử lại.");
+  }
+  return {
+    code: order.order_code.trim(),
+    total: getNonNegativeNumber(order.total_amount),
+  };
+}
 
 export async function getCheckoutQuote(items, { signal } = {}) {
   const { data } = await apiClient.post(

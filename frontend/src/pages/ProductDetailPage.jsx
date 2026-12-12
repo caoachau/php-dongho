@@ -36,6 +36,7 @@ function ProductDetails({ product }) {
     addItem,
     status: cartStatus,
     pending: cartPending,
+    retry: retryCart,
   } = useCart();
   const navigate = useNavigate();
   const showToast = useToast();
@@ -198,6 +199,17 @@ function ProductDetails({ product }) {
               Mua ngay
             </Button>
           </div>
+          {cartStatus === "error" && (
+            <div
+              className="mt-3 flex flex-wrap items-center gap-x-3"
+              role="alert"
+            >
+              <p className="text-sm text-red-800">Chưa tải được giỏ hàng.</p>
+              <button type="button" onClick={retryCart} className="store-link">
+                Tải lại giỏ
+              </button>
+            </div>
+          )}
           {inCart > 0 && (
             <Link to="/cart" className="store-link md:mt-2">
               Xem giỏ hàng
@@ -212,7 +224,7 @@ function ProductDetails({ product }) {
           )}
         {specifications.length > 0 && (
           <section className="mt-6" aria-labelledby="product-specifications">
-            <h2 id="product-specifications" className="font-serif text-2xl">
+            <h2 id="product-specifications" className="store-panel-title">
               Thông số đồng hồ
             </h2>
             <dl className="mt-2 divide-y divide-ink/10">

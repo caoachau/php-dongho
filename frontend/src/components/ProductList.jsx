@@ -23,7 +23,6 @@ import Select from "./ui/Select.jsx";
 const productGrid =
   "mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 sm:gap-5 xl:grid-cols-4";
 const searchDebounceMs = 350;
-const priceSorts = catalogSorts.filter(({ field }) => field === "price");
 
 function updateFilters(current, changes) {
   const next = new URLSearchParams(current);
@@ -230,7 +229,7 @@ export default function ProductList({
           ref={headingRef}
           id={headingId}
           tabIndex={-1}
-          className="rounded-sm font-serif text-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bronze"
+          className="store-panel-title rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bronze"
         >
           Sản phẩm
         </h2>
@@ -267,15 +266,17 @@ export default function ProductList({
           </button>
           <div className="relative max-w-full">
             <select
-              aria-label="Sắp xếp theo giá"
-              value={
-                priceSorts.some(({ value }) => value === order) ? order : ""
+              aria-label="Sắp xếp sản phẩm"
+              value={order}
+              onChange={(event) =>
+                setFilters({
+                  sort:
+                    event.target.value === "default" ? "" : event.target.value,
+                })
               }
-              onChange={(event) => setFilters({ sort: event.target.value })}
-              className="store-secondary max-w-full cursor-pointer appearance-none pr-9 pl-3 text-left"
+              className="store-secondary w-full cursor-pointer appearance-none pr-9 pl-3 text-left"
             >
-              <option value="">Sắp xếp theo giá</option>
-              {priceSorts.map(({ value, label }) => (
+              {sortOptions.map(({ value, label }) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
@@ -291,7 +292,7 @@ export default function ProductList({
       <div
         id={filtersId}
         hidden={paginated && !filtersOpen}
-        className={`mt-4 grid gap-3 rounded-xl border border-ink/10 bg-white p-4 sm:grid-cols-2 sm:p-5 ${paginated ? "lg:grid-cols-4" : ""}`}
+        className={`store-panel mt-4 grid gap-3 p-4 sm:grid-cols-2 sm:p-5 ${paginated ? "lg:grid-cols-4" : ""}`}
       >
         <form
           role="search"
@@ -335,25 +336,22 @@ export default function ProductList({
             onChange={(brand) => setFilters({ brand })}
           />
         )}
-        <Select
-          label={paginated ? "Sắp xếp" : "Sắp xếp theo tên"}
-          name="sort"
-          value={order}
-          onChange={(event) => {
-            const value = event.target.value;
-            if (paginated)
-              setFilters({ sort: value === "default" ? "" : value });
-            else setLocalOrder(value);
-          }}
-          loading={!paginated && loading}
-          disabled={!paginated && products.length === 0}
-        >
-          {sortOptions.map(({ value, label }) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </Select>
+        {!paginated && (
+          <Select
+            label="Sắp xếp theo tên"
+            name="sort"
+            value={order}
+            onChange={(event) => setLocalOrder(event.target.value)}
+            loading={loading}
+            disabled={products.length === 0}
+          >
+            {sortOptions.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </Select>
+        )}
         {paginated && (
           <>
             <div className="sm:col-span-2 lg:col-span-1">

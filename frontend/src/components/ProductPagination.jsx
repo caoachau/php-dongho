@@ -18,12 +18,17 @@ function PageLink({ to, children }) {
   );
 }
 
-export default function ProductPagination({ currentPage, lastPage, pageLink }) {
+export default function ProductPagination({
+  currentPage,
+  lastPage,
+  pageLink,
+  label = "Phân trang sản phẩm",
+}) {
   if (lastPage <= 1) return null;
 
   return (
     <nav
-      aria-label="Phân trang sản phẩm"
+      aria-label={label}
       className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 pt-4"
     >
       <PageLink to={currentPage > 1 ? pageLink(currentPage - 1) : null}>

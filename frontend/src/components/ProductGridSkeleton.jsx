@@ -4,7 +4,7 @@ export default function ProductGridSkeleton({ count = 6, className }) {
       {Array.from({ length: count }, (_, index) => (
         <li
           key={index}
-          className="overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm motion-safe:animate-pulse"
+          className="overflow-hidden store-panel motion-safe:animate-pulse"
         >
           <div className="aspect-square bg-ink/10" />
           <div className="space-y-2 p-4">
