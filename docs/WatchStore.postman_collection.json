@@ -1,0 +1,16 @@
+﻿{
+  "info": {"name":"Watch Store API local", "schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json", "description":"Dùng cookie jar, Origin localhost:5173 và X-XSRF-TOKEN; đặt biến trong Postman, không lưu thông tin đăng nhập thật."},
+  "variable": [{"key":"base_url","value":"http://localhost:8000"},{"key":"xsrf","value":""},{"key":"category_id","value":"1"},{"key":"brand_id","value":"1"},{"key":"product_id","value":"1"},{"key":"product_slug","value":"demo-watch"}],
+  "item": [
+    {"name":"Health","request":{"method":"GET","url":"{{base_url}}/api/health"}},
+    {"name":"CSRF cookie","request":{"method":"GET","header":[{"key":"Origin","value":"http://localhost:5173"}],"url":"{{base_url}}/sanctum/csrf-cookie"}},
+    {"name":"Login","request":{"method":"POST","header":[{"key":"Origin","value":"http://localhost:5173"},{"key":"X-XSRF-TOKEN","value":"{{xsrf}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"email\":\"member@example.test\",\"password\":\"replace-locally\"}"},"url":"{{base_url}}/api/login"}},
+    {"name":"Categories","request":{"method":"GET","url":"{{base_url}}/api/categories"}},
+    {"name":"Brands","request":{"method":"GET","url":"{{base_url}}/api/brands"}},
+    {"name":"Search products","request":{"method":"GET","url":"{{base_url}}/api/products?q=watch&sort=price&direction=asc&per_page=12"}},
+    {"name":"Product detail","request":{"method":"GET","url":"{{base_url}}/api/products/{{product_slug}}"}},
+    {"name":"Admin categories","request":{"method":"GET","header":[{"key":"Origin","value":"http://localhost:5173"},{"key":"Accept","value":"application/json"}],"url":"{{base_url}}/api/admin/categories"}},
+    {"name":"Admin brands","request":{"method":"GET","header":[{"key":"Origin","value":"http://localhost:5173"},{"key":"Accept","value":"application/json"}],"url":"{{base_url}}/api/admin/brands"}},
+    {"name":"Upload images","request":{"method":"POST","header":[{"key":"Origin","value":"http://localhost:5173"},{"key":"X-XSRF-TOKEN","value":"{{xsrf}}"},{"key":"Accept","value":"application/json"}],"body":{"mode":"formdata","formdata":[{"key":"images[]","type":"file","src":[]}]},"url":"{{base_url}}/api/admin/products/{{product_id}}/images"}}
+  ]
+}

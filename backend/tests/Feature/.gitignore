@@ -1,2 +1,9 @@
 *
+!ApiHealthTest.php
+!UserSecurityTest.php
+!AuthenticationTest.php
+!AuthorizationTest.php
+!CategoryValidationTest.php
+!CatalogApiTest.php
+!CatalogValidationTest.php
 !.gitignore

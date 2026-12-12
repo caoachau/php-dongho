@@ -1,7 +1,38 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BrandController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\HealthController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductImageController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Middleware\RequireSpaSession;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/health', function () {
-    return response()->json(['status' => 'ok']);
+Route::get('/health', [HealthController::class, 'index']);
+Route::get('/categories', [CategoryController::class, 'index']);
+Route::get('/brands', [BrandController::class, 'index']);
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/{slug}', [ProductController::class, 'show']);
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+Route::middleware([
+    RequireSpaSession::class,
+    'auth:sanctum',
+])->group(function (): void {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/me', [ProfileController::class, 'show']);
+    Route::patch('/me', [ProfileController::class, 'update']);
+    Route::middleware('can:admin')->prefix('admin')->group(function (): void {
+        Route::get('/categories', [CategoryController::class, 'adminIndex']);
+        Route::get('/categories/{category}', [CategoryController::class, 'show']);
+        Route::post('/categories', [CategoryController::class, 'store']);
+        Route::patch('/categories/{category}', [CategoryController::class, 'update']);
+        Route::get('/brands', [BrandController::class, 'adminIndex']);
+        Route::get('/brands/{brand}', [BrandController::class, 'show']);
+        Route::post('/brands', [BrandController::class, 'store']);
+        Route::patch('/brands/{brand}', [BrandController::class, 'update']);
+        Route::post('/products/{product}/images', [ProductImageController::class, 'store']);
+    });
 });
