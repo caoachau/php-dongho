@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminProductController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\CategoryController;
@@ -33,6 +34,14 @@ Route::middleware([
         Route::get('/brands/{brand}', [BrandController::class, 'show']);
         Route::post('/brands', [BrandController::class, 'store']);
         Route::patch('/brands/{brand}', [BrandController::class, 'update']);
+        Route::get('/products', [AdminProductController::class, 'index']);
+        Route::get('/products/{product}', [AdminProductController::class, 'show']);
+        Route::post('/products', [AdminProductController::class, 'store']);
+        Route::patch('/products/{product}', [AdminProductController::class, 'update']);
+        Route::get('/products/{product}/images', [ProductImageController::class, 'index']);
         Route::post('/products/{product}/images', [ProductImageController::class, 'store']);
+        Route::patch('/products/{product}/images/reorder', [ProductImageController::class, 'reorder']);
+        Route::patch('/products/{product}/images/{image}', [ProductImageController::class, 'update'])->whereNumber('image');
+        Route::delete('/products/{product}/images/{image}', [ProductImageController::class, 'destroy'])->whereNumber('image');
     });
 });

@@ -65,3 +65,16 @@ Các migration catalog và role nằm trên `origin/database`, chưa hợp nhấ
 - **PL-81:** Detail chỉ trả sản phẩm public; ẩn/thiếu cùng 404, có test ảnh; React chưa nghiệm thu.
 - **PL-84:** Đã tạo junction và kiểm thử ảnh PNG HTTP 200; React chưa xác nhận.
 - **PL-85:** Upload admin có test MIME, giới hạn và dọn file khi DB lỗi; chờ MySQL đồng thời và upload HTTP thật.
+
+## Sprint 4 — bổ sung 6 task
+
+| Jira | Công việc / mã | Tiêu chí | File và test | Kết quả / còn thiếu | Trạng thái |
+| --- | --- | --- | --- | --- | --- |
+| PL-82 | Admin product / BE-06.05 | Quản lý bằng admin, giữ order | AdminProductController, ProductService; CatalogApiTest | CRUD logic, active/ảnh và quyền test SQLite; order và MySQL chưa kiểm | Một phần |
+| PL-83 | Test product / BE-06.06 | Không lỗi P0 trong catalog | CatalogApiTest, CatalogValidationTest | Test phạm vi hiện có đạt; không khẳng định không còn P0, chờ MySQL/order | Một phần |
+| PL-86 | Quản lý ảnh / BE-07.03 | Một ảnh chính cho sản phẩm public | ProductImageController, ProductImageService; CatalogApiTest | Primary/reorder/delete test SQLite; cần audit dữ liệu cũ và kiểm thử đồng thời MySQL | Một phần |
+| PL-87 | Đồng nhất file/DB / BE-07.04 | Ảnh xóa không còn liên kết sai | ProductImageService, routes/console.php; CatalogApiTest | Test xóa, file dùng chung, file mất và giả lập delete lỗi; chờ kiểm thử filesystem/MySQL thật | Một phần |
+| PL-88 | Admin layout / BE-08.01 | Member không truy cập menu | frontend/src/AdminApp.jsx, UserResource | Code và build/lint; chưa kiểm thử trình duyệt hoặc tích hợp frontend nhóm | Một phần |
+| PL-89 | Category UI / BE-08.02 | Thao tác qua Laravel API | frontend/src/AdminApp.jsx, CategoryController | Code gọi API thật; chưa kiểm thử trình duyệt/MySQL | Một phần |
+
+Comment Jira: PL-82 đã có admin API và test quyền/validation; chờ order/MySQL. PL-83 đã test catalog; còn phạm vi chưa kiểm nên không khẳng định hết P0. PL-86 đã có API primary/reorder/delete; chờ kiểm thử đồng thời và dữ liệu cũ. PL-87 đã test lỗi xóa file và có lệnh retry thủ công; chờ môi trường thật. PL-88 đã có layout/guard lấy role từ API; chờ chạy thử trình duyệt và tích hợp frontend nhóm. PL-89 đã có UI gọi API category; chờ nghiệm thu với MySQL và admin thật.

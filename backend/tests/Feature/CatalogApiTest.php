@@ -9,6 +9,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -221,5 +222,100 @@ class CatalogApiTest extends TestCase
             DB::table('product_images')->insert(['product_id' => 1, 'image_path' => "existing/$i.png", 'sort_order' => $i]);
         }
         $this->postJson('/api/admin/products/1/images', ['images' => [$image()]], $origin)->assertUnprocessable();
+    }
+
+    public function test_admin_product_management_enforces_publication_and_uniqueness(): void
+    {
+        $this->catalog();
+        $origin = ['Origin' => 'http://localhost:5173'];
+        $this->getJson('/api/admin/products', $origin)->assertUnauthorized();
+        $this->actingAs(User::factory()->create())->getJson('/api/admin/products', $origin)->assertForbidden();
+        $admin = User::factory()->create();
+        $admin->role = 'admin';
+        $admin->save();
+        $this->actingAs($admin)->getJson('/api/me', $origin)->assertOk()->assertJsonPath('data.role', 'admin');
+        $this->actingAs($admin)->getJson('/api/admin/products?q=SKU-1', $origin)->assertOk()->assertJsonPath('meta.total', 6);
+        $this->getJson('/api/admin/products/15', $origin)->assertOk()->assertJsonPath('data.status', 'inactive');
+        $this->getJson('/api/admin/products/999', $origin)->assertNotFound();
+        $data = ['name' => 'New watch', 'slug' => 'new-watch', 'sku' => 'NEW-WATCH', 'category_id' => 1, 'brand_id' => 1, 'gender' => 'unisex', 'movement' => 'quartz', 'price' => '500.00', 'stock' => 1];
+        $this->postJson('/api/admin/products', $data + ['status' => 'active'], $origin)->assertUnprocessable()->assertJsonValidationErrors('status');
+        $created = $this->postJson('/api/admin/products', $data, $origin)->assertCreated()->assertJsonPath('data.status', 'inactive');
+        $id = $created->json('data.id');
+        $this->patchJson("/api/admin/products/$id", ['status' => 'active'], $origin)->assertUnprocessable();
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aX8AAAAASUVORK5CYII=');
+        $image = UploadedFile::fake()->createWithContent('watch.png', $png);
+        $this->postJson("/api/admin/products/$id/images", ['images' => [$image]], $origin)->assertCreated();
+        $this->patchJson("/api/admin/products/$id", ['status' => 'active', 'sku' => 'NEW-WATCH', 'slug' => 'new-watch'], $origin)->assertOk()->assertJsonPath('data.status', 'active');
+        $this->patchJson("/api/admin/products/$id", ['status' => 'inactive'], $origin)->assertOk();
+        $this->getJson('/api/products/new-watch')->assertNotFound();
+        $this->postJson('/api/admin/products', $data, $origin)->assertUnprocessable()->assertJsonValidationErrors(['slug', 'sku']);
+        $this->patchJson("/api/admin/products/$id", ['price' => 0, 'stock' => -1], $origin)->assertUnprocessable()->assertJsonValidationErrors(['price', 'stock']);
+    }
+
+    public function test_admin_image_order_primary_and_safe_delete(): void
+    {
+        $this->catalog();
+        $origin = ['Origin' => 'http://localhost:5173'];
+        $admin = User::factory()->create();
+        $admin->role = 'admin';
+        $admin->save();
+        $disk = Storage::disk('public');
+        foreach (['a', 'b'] as $name) {
+            $disk->put("products/2/$name.png", 'test');
+            DB::table('product_images')->insert(['product_id' => 2, 'image_path' => "products/2/$name.png", 'is_primary' => $name === 'a', 'sort_order' => $name === 'a' ? 0 : 1]);
+        }
+        $images = DB::table('product_images')->where('product_id', 2)->orderBy('id')->pluck('id')->all();
+        $this->actingAs($admin)->patchJson("/api/admin/products/2/images/{$images[1]}", ['is_primary' => true], $origin)->assertOk();
+        $this->assertSame(1, DB::table('product_images')->where('product_id', 2)->where('is_primary', true)->count());
+        $this->patchJson('/api/admin/products/2/images/reorder', ['image_ids' => [$images[1], $images[0]]], $origin)->assertOk()->assertJsonPath('data.0.id', $images[1]);
+        $this->getJson('/api/products/watch-2')->assertOk()->assertJsonPath('data.images.0.id', $images[1]);
+        $this->patchJson('/api/admin/products/2/images/reorder', ['image_ids' => [$images[0], $images[0]]], $origin)->assertUnprocessable();
+        $this->patchJson('/api/admin/products/1/images/'.$images[0], ['is_primary' => true], $origin)->assertNotFound();
+        $this->deleteJson("/api/admin/products/2/images/{$images[1]}", [], $origin)->assertOk();
+        $disk->assertMissing('products/2/b.png');
+        $disk->assertExists('products/2/a.png');
+        $this->assertDatabaseHas('product_images', ['id' => $images[0], 'is_primary' => true]);
+        $this->deleteJson("/api/admin/products/2/images/{$images[0]}", [], $origin)->assertUnprocessable();
+    }
+
+    public function test_failed_file_deletion_is_logged_after_database_commit(): void
+    {
+        $this->catalog();
+        $admin = User::factory()->create();
+        $admin->role = 'admin';
+        $admin->save();
+        $disk = Storage::disk('public');
+        $disk->put('products/2/orphan.png', 'file');
+        $id = DB::table('product_images')->insertGetId(['product_id' => 2, 'image_path' => 'products/2/orphan.png', 'is_primary' => false, 'sort_order' => 0]);
+        $mock = \Mockery::mock($disk)->makePartial();
+        $mock->shouldReceive('delete')->once()->with('products/2/orphan.png')->andReturn(false);
+        Storage::shouldReceive('disk')->with('public')->andReturn($mock);
+        Log::spy();
+        $this->actingAs($admin)->deleteJson("/api/admin/products/2/images/$id", [], ['Origin' => 'http://localhost:5173'])->assertOk();
+        $this->assertDatabaseMissing('product_images', ['id' => $id]);
+        $disk->assertExists('products/2/orphan.png');
+        Log::shouldHaveReceived('error')->with('Product image file deletion requires retry.', ['path' => 'products/2/orphan.png'])->once();
+    }
+
+    public function test_deletion_handles_missing_and_shared_files_without_deleting_other_images(): void
+    {
+        $this->catalog();
+        $admin = User::factory()->create();
+        $admin->role = 'admin';
+        $admin->save();
+        $disk = Storage::disk('public');
+        $disk->put('products/2/shared.png', 'file');
+        $first = DB::table('product_images')->insertGetId(['product_id' => 2, 'image_path' => 'products/2/shared.png', 'is_primary' => false, 'sort_order' => 0]);
+        $second = DB::table('product_images')->insertGetId(['product_id' => 1, 'image_path' => 'products/2/shared.png', 'is_primary' => false, 'sort_order' => 0]);
+        $missing = DB::table('product_images')->insertGetId(['product_id' => 2, 'image_path' => 'products/2/missing.png', 'is_primary' => false, 'sort_order' => 1]);
+        $origin = ['Origin' => 'http://localhost:5173'];
+        $this->actingAs($admin)->deleteJson("/api/admin/products/2/images/$first", [], $origin)->assertOk();
+        $disk->assertExists('products/2/shared.png');
+        $this->assertDatabaseHas('product_images', ['id' => $second]);
+        $this->artisan('images:retry-delete', ['path' => 'products/2/shared.png'])->assertExitCode(1);
+        $disk->put('products/2/orphan.png', 'file');
+        $this->artisan('images:retry-delete', ['path' => 'products/2/orphan.png'])->assertExitCode(0);
+        $disk->assertMissing('products/2/orphan.png');
+        $this->deleteJson("/api/admin/products/2/images/$missing", [], $origin)->assertOk();
     }
 }
