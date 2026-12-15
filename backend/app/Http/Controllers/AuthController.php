@@ -24,6 +24,10 @@ class AuthController extends Controller
         if (! Auth::guard('web')->attempt($request->validated())) {
             throw ValidationException::withMessages(['email' => ['The provided credentials are incorrect.']]);
         }
+        if (Auth::guard('web')->user()->status === 'blocked') {
+            Auth::guard('web')->logout();
+            throw ValidationException::withMessages(['email' => ['The provided credentials are incorrect.']]);
+        }
         $request->session()->regenerate();
 
         return new UserResource($request->user());

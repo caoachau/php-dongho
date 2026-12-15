@@ -6,4 +6,5 @@
 !CategoryValidationTest.php
 !CatalogApiTest.php
 !CatalogValidationTest.php
+!AdminUserApiTest.php
 !.gitignore

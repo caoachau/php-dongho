@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminProductController;
+use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\CategoryController;
@@ -26,6 +27,8 @@ Route::middleware([
     Route::get('/me', [ProfileController::class, 'show']);
     Route::patch('/me', [ProfileController::class, 'update']);
     Route::middleware('can:admin')->prefix('admin')->group(function (): void {
+        Route::get('/users', [AdminUserController::class, 'index']);
+        Route::patch('/users/{user}/status', [AdminUserController::class, 'updateStatus']);
         Route::get('/categories', [CategoryController::class, 'adminIndex']);
         Route::get('/categories/{category}', [CategoryController::class, 'show']);
         Route::post('/categories', [CategoryController::class, 'store']);
