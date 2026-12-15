@@ -252,6 +252,24 @@ class CatalogApiTest extends TestCase
         $this->patchJson("/api/admin/products/$id", ['price' => 0, 'stock' => -1], $origin)->assertUnprocessable()->assertJsonValidationErrors(['price', 'stock']);
     }
 
+    public function test_admin_products_filter_sort_and_paginate_before_returning_results(): void
+    {
+        $this->catalog();
+        DB::table('products')->where('id', 2)->update(['price' => '500.00', 'gender' => 'male']);
+        DB::table('products')->where('id', 3)->update(['price' => '400.00', 'gender' => 'male']);
+        $admin = User::factory()->create();
+        $admin->role = 'admin';
+        $admin->save();
+        $headers = ['Origin' => 'http://localhost:5173'];
+        $this->actingAs($admin)->getJson('/api/admin/products?q=Watch&brand_id=1&category_id=1&gender=male&status=active&min_price=300&max_price=600&sort=price&direction=asc&per_page=1', $headers)
+            ->assertOk()->assertJsonPath('meta.total', 2)->assertJsonPath('meta.last_page', 2)->assertJsonPath('data.0.id', 3);
+        $this->getJson('/api/admin/products?q=Watch&brand_id=1&category_id=1&gender=male&status=active&min_price=300&max_price=600&sort=price&direction=asc&per_page=1&page=2', $headers)
+            ->assertOk()->assertJsonPath('data.0.id', 2);
+        $this->getJson('/api/admin/products?status=inactive', $headers)->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', 15);
+        $this->getJson('/api/admin/products?status=unknown', $headers)->assertUnprocessable()->assertJsonValidationErrors('status');
+        $this->getJson('/api/admin/products?sort=password', $headers)->assertUnprocessable()->assertJsonValidationErrors('sort');
+    }
+
     public function test_admin_image_order_primary_and_safe_delete(): void
     {
         $this->catalog();

@@ -66,7 +66,30 @@ class ProductService
             $query->where(fn ($q) => $q->whereRaw("name LIKE ? ESCAPE '!'", [$pattern])->orWhereRaw("sku LIKE ? ESCAPE '!'", [$pattern]));
         }
 
-        return $query->orderBy('id')->paginate((int) ($filters['per_page'] ?? 12))->withQueryString();
+        foreach (['category_id', 'brand_id', 'gender', 'status'] as $field) {
+            if (isset($filters[$field])) {
+                $query->where($field, $filters[$field]);
+            }
+        }
+        foreach (['category', 'brand'] as $relation) {
+            if (isset($filters[$relation])) {
+                $query->whereHas($relation, fn ($q) => $q->where('slug', $filters[$relation]));
+            }
+        }
+        if (isset($filters['min_price'])) {
+            $query->where('price', '>=', $filters['min_price']);
+        }
+        if (isset($filters['max_price'])) {
+            $query->where('price', '<=', $filters['max_price']);
+        }
+        [$field, $direction] = match ($filters['sort'] ?? '') {
+            'price_asc' => ['price', 'asc'], 'price_desc' => ['price', 'desc'],
+            'newest' => ['created_at', 'desc'], 'oldest' => ['created_at', 'asc'],
+            'price', 'name', 'created_at' => [$filters['sort'], $filters['direction'] ?? 'asc'],
+            default => ['id', 'asc'],
+        };
+
+        return $query->orderBy($field, $direction)->orderBy('id')->paginate((int) ($filters['per_page'] ?? 12))->withQueryString();
     }
 
     public function save(Product $product, array $data): Product

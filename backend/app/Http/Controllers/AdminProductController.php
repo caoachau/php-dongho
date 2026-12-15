@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ProductIndexRequest;
+use App\Http\Requests\AdminProductIndexRequest;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Http\Resources\ProductDetailResource;
@@ -13,7 +13,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class AdminProductController extends Controller
 {
-    public function index(ProductIndexRequest $request, ProductService $service): AnonymousResourceCollection
+    public function index(AdminProductIndexRequest $request, ProductService $service): AnonymousResourceCollection
     {
         return ProductDetailResource::collection($service->adminList($request->validated()));
     }
