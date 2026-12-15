@@ -5,23 +5,28 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:catalog": "vite --mode catalog",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write src index.html vite.config.js eslint.config.js"
   },
   "dependencies": {
+    "axios": "^1.22.0",
     "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+    "react-dom": "^19.1.1",
+    "react-router": "^7.18.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.35.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^5.0.3",
     "eslint": "^9.35.0",
     "eslint-plugin-react-hooks": "^6.0.0",
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^16.3.0",
     "prettier": "^3.9.9",
+    "tailwindcss": "^4.3.5",
     "vite": "^7.1.5"
   }
 }
