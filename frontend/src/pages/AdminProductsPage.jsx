@@ -143,6 +143,12 @@ export default function AdminProductsPage() {
         </p>
         <h2 className="mt-2 store-title">Sản phẩm</h2>
         <p className="mt-2 text-muted">Theo dõi sản phẩm trong cửa hàng.</p>
+        <Link
+          to="/admin/products/new"
+          className="store-secondary mt-4 inline-flex"
+        >
+          Thêm đồng hồ
+        </Link>
       </div>
       <section
         className="store-panel space-y-4 p-5 sm:p-6"
@@ -329,6 +335,12 @@ export default function AdminProductsPage() {
                     </td>
                     <td className="px-4 py-4">
                       <div className="flex gap-3">
+                        <Link
+                          to={`/admin/products/${product.id}/edit`}
+                          className="store-link"
+                        >
+                          Chỉnh sửa
+                        </Link>
                         <button
                           type="button"
                           className="store-link"

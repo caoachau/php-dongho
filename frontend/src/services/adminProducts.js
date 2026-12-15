@@ -26,11 +26,12 @@ export async function getAdminProductOptions(signal) {
   return { categories: categories.data.data, brands: brands.data.data };
 }
 
-export async function getAdminProduct(id) {
+export async function getAdminProduct(id, signal) {
   const { data } = await apiClient.get(
     `/admin/products/${encodeURIComponent(id)}`,
-    credentials,
+    { ...credentials, signal },
   );
+  if (!data?.data?.id) throw new Error("Thông tin sản phẩm từ máy chủ không hợp lệ.");
   return data.data;
 }
 
@@ -41,5 +42,22 @@ export async function setAdminProductStatus(id, status) {
     { status },
     credentials,
   );
+  return data.data;
+}
+
+export async function saveAdminProduct(id, fields) {
+  await getCsrfCookie();
+  const { data } =
+    id == null
+      ? await apiClient.post("/admin/products", fields, credentials)
+      : await apiClient.patch(
+          `/admin/products/${encodeURIComponent(id)}`,
+          fields,
+          credentials,
+        );
+  if (!data?.data?.id)
+    throw new Error(
+      "Máy chủ chưa xác nhận lưu sản phẩm. Vui lòng kiểm tra lại danh sách.",
+    );
   return data.data;
 }

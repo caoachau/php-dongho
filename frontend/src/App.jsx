@@ -4,6 +4,7 @@ import RequireMember from "./layouts/RequireMember.jsx";
 import AdminLayout from "./layouts/AdminLayout.jsx";
 import AdminBrandsPage from "./pages/AdminBrandsPage.jsx";
 import AdminProductsPage from "./pages/AdminProductsPage.jsx";
+import AdminProductFormPage from "./pages/AdminProductFormPage.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
 import CartPage from "./pages/CartPage.jsx";
 import CheckoutPage from "./pages/CheckoutPage.jsx";
@@ -50,6 +51,11 @@ export default function App() {
           <Route path="admin" element={<AdminLayout />}>
             <Route index element={<AdminPage />} />
             <Route path="products" element={<AdminProductsPage />} />
+            <Route path="products/new" element={<AdminProductFormPage />} />
+            <Route
+              path="products/:productId/edit"
+              element={<AdminProductFormPage />}
+            />
             <Route path="brands" element={<AdminBrandsPage />} />
           </Route>
         </Route>
