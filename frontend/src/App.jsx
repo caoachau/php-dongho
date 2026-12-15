@@ -1,6 +1,9 @@
 import { Route, Routes } from "react-router";
 import AppLayout from "./layouts/AppLayout.jsx";
 import RequireMember from "./layouts/RequireMember.jsx";
+import AdminLayout from "./layouts/AdminLayout.jsx";
+import AdminBrandsPage from "./pages/AdminBrandsPage.jsx";
+import AdminProductsPage from "./pages/AdminProductsPage.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
 import CartPage from "./pages/CartPage.jsx";
 import CheckoutPage from "./pages/CheckoutPage.jsx";
@@ -44,7 +47,11 @@ export default function App() {
           />
         </Route>
         <Route element={<RequireMember adminOnly />}>
-          <Route path="admin" element={<AdminPage />} />
+          <Route path="admin" element={<AdminLayout />}>
+            <Route index element={<AdminPage />} />
+            <Route path="products" element={<AdminProductsPage />} />
+            <Route path="brands" element={<AdminBrandsPage />} />
+          </Route>
         </Route>
         {import.meta.env.DEV && <Route path="ui-kit" element={<UiKitPage />} />}
         <Route path="*" element={<NotFoundPage />} />
