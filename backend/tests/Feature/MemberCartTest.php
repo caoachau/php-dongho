@@ -4,14 +4,14 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class MemberCartTest extends TestCase
 {
-    use RefreshDatabase;
+    use DatabaseMigrations;
 
     protected function setUp(): void
     {
@@ -151,5 +151,101 @@ class MemberCartTest extends TestCase
         ]])->assertUnprocessable()->assertJsonValidationErrors(['items.1.quantity', 'items.2']);
         $this->assertDatabaseCount('carts', 0);
         $this->assertDatabaseCount('cart_merge_requests', 0);
+    }
+
+    public function test_member_cannot_read_update_or_remove_another_members_lines_through_merge(): void
+    {
+        [$alice, $bob] = User::factory()->count(2)->create();
+        $bobCart = DB::table('carts')->insertGetId(['user_id' => $bob->id]);
+        DB::table('products')->insert([
+            ['id' => 1, 'name' => 'Shared', 'price' => '10.00', 'stock' => 5],
+            ['id' => 2, 'name' => 'Sold out', 'price' => '20.00', 'stock' => 0],
+            ['id' => 3, 'name' => 'Bob only', 'price' => '30.00', 'stock' => 8],
+        ]);
+        DB::table('cart_items')->insert([
+            ['cart_id' => $bobCart, 'product_id' => 1, 'quantity' => 4],
+            ['cart_id' => $bobCart, 'product_id' => 2, 'quantity' => 1],
+            ['cart_id' => $bobCart, 'product_id' => 3, 'quantity' => 2],
+        ]);
+        $before = $this->actingAs($bob)->getJson('/api/cart')->assertOk()->json();
+        $this->actingAs($alice)->getJson("/api/cart?cart_id={$bobCart}&user_id={$bob->id}")
+            ->assertOk()->assertJsonPath('data.items', [])->assertJsonPath('data.subtotal', '0.00');
+
+        $this->withHeader('Idempotency-Key', 'alice-merge')->postJson('/api/cart/merge', [
+            'user_id' => $bob->id,
+            'cart_id' => $bobCart,
+            'items' => [['product_id' => 1, 'quantity' => 2], ['product_id' => 2, 'quantity' => 3]],
+        ])->assertOk()->assertJsonCount(1, 'data.items')
+            ->assertJsonPath('data.items.0.product.id', 1)
+            ->assertJsonPath('data.items.0.quantity', 2)
+            ->assertJsonPath('data.subtotal', '20.00')
+            ->assertJsonPath('data.adjustments.0.final_quantity', 0);
+        $this->assertDatabaseHas('cart_merge_requests', ['user_id' => $alice->id]);
+        $this->assertDatabaseMissing('cart_merge_requests', ['user_id' => $bob->id]);
+        $this->actingAs($bob)->getJson('/api/cart')->assertOk()->assertExactJson($before);
+    }
+
+    public function test_merge_rechecks_stock_after_it_falls_below_the_saved_quantity(): void
+    {
+        $this->actingAs(User::factory()->create());
+        DB::table('products')->insert(['id' => 1, 'name' => 'Watch', 'price' => '12.50', 'stock' => 5]);
+        $input = ['items' => [['product_id' => 1, 'quantity' => 5]]];
+        $this->withHeader('Idempotency-Key', 'exact')->postJson('/api/cart/merge', $input)
+            ->assertOk()->assertJsonPath('data.adjustments', [])->assertJsonPath('data.items.0.quantity', 5);
+        $this->assertDatabaseHas('products', ['id' => 1, 'stock' => 5]);
+
+        DB::table('products')->where('id', 1)->update(['stock' => 2]);
+        $this->withHeader('Idempotency-Key', 'reduced')->postJson('/api/cart/merge', $input)
+            ->assertOk()->assertJsonPath('data.adjustments', [
+                ['product_id' => 1, 'requested_quantity' => 10, 'final_quantity' => 2],
+            ])->assertJsonPath('data.subtotal', '25.00');
+        $this->assertDatabaseCount('cart_items', 1);
+        $this->assertDatabaseHas('cart_items', ['product_id' => 1, 'quantity' => 2]);
+
+        DB::table('products')->where('id', 1)->update(['stock' => 0]);
+        $this->withHeader('Idempotency-Key', 'sold-out')->postJson('/api/cart/merge', $input)
+            ->assertOk()->assertJsonPath('data.items', [])->assertJsonPath('data.subtotal', '0.00')
+            ->assertJsonPath('data.adjustments.0.final_quantity', 0);
+        $this->assertDatabaseCount('cart_items', 0);
+    }
+
+    public function test_merge_excludes_unavailable_products_even_with_positive_stock(): void
+    {
+        $this->actingAs(User::factory()->create());
+        DB::table('brands')->insert(['id' => 2, 'status' => 'inactive']);
+        DB::table('categories')->insert(['id' => 2, 'status' => 'inactive']);
+        DB::table('products')->insert([
+            ['id' => 1, 'name' => 'A', 'price' => 10, 'status' => 'discontinued', 'brand_id' => 1, 'category_id' => 1],
+            ['id' => 2, 'name' => 'B', 'price' => 20, 'status' => 'active', 'brand_id' => 2, 'category_id' => 1],
+            ['id' => 3, 'name' => 'C', 'price' => 30, 'status' => 'active', 'brand_id' => 1, 'category_id' => 2],
+        ]);
+        $this->withHeader('Idempotency-Key', 'inactive')->postJson('/api/cart/merge', ['items' => [
+            ['product_id' => 1, 'quantity' => 1],
+            ['product_id' => 2, 'quantity' => 1],
+            ['product_id' => 3, 'quantity' => 1],
+        ]])->assertOk()->assertJsonPath('data.items', [])->assertJsonCount(3, 'data.adjustments')
+            ->assertJsonPath('data.adjustments.*.final_quantity', [0, 0, 0]);
+        $this->assertDatabaseCount('cart_items', 0);
+    }
+
+    public function test_invalid_lines_do_not_change_an_existing_cart_or_consume_the_merge_key(): void
+    {
+        $member = User::factory()->create();
+        $cart = DB::table('carts')->insertGetId(['user_id' => $member->id]);
+        DB::table('products')->insert(['id' => 1, 'name' => 'Watch', 'price' => 10]);
+        DB::table('cart_items')->insert(['cart_id' => $cart, 'product_id' => 1, 'quantity' => 2]);
+        $this->actingAs($member)->withHeader('Idempotency-Key', 'retry')->postJson('/api/cart/merge', ['items' => [
+            ['product_id' => 1, 'quantity' => 3],
+            ['product_id' => 1, 'quantity' => -1],
+            ['product_id' => 1, 'quantity' => 1.5],
+            ['product_id' => 0, 'quantity' => 1],
+            ['product_id' => 1, 'quantity' => 1, 'cart_id' => $cart],
+        ]])->assertUnprocessable()->assertJsonValidationErrors([
+            'items.1.quantity', 'items.2.quantity', 'items.3.product_id', 'items.4',
+        ]);
+        $this->assertDatabaseCount('cart_merge_requests', 0);
+        $this->assertDatabaseHas('cart_items', ['cart_id' => $cart, 'product_id' => 1, 'quantity' => 2]);
+        $this->postJson('/api/cart/merge', ['items' => [['product_id' => 1, 'quantity' => 3]]])
+            ->assertOk()->assertJsonPath('data.items.0.quantity', 5);
     }
 }

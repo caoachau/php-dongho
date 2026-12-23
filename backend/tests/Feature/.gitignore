@@ -9,3 +9,6 @@
 !AdminUserApiTest.php
 !.gitignore
 !MemberCartTest.php
+!CheckoutValidationTest.php
+!OrderCodeTest.php
+!CheckoutStockTest.php

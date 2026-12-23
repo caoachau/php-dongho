@@ -5,12 +5,14 @@ use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CheckoutQuoteController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\MemberCartController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Middleware\RequireSpaSession;
+use App\Http\Requests\CheckoutRequest;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', [HealthController::class, 'index']);
@@ -18,6 +20,8 @@ Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/brands', [BrandController::class, 'index']);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{slug}', [ProductController::class, 'show']);
+Route::post('/checkout/quote', CheckoutQuoteController::class)->middleware('cache.headers:private;no_store');
+Route::post('/checkout/validate', fn (CheckoutRequest $request) => response()->noContent());
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::middleware([
