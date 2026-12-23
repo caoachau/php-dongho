@@ -25,6 +25,7 @@ Route::middleware([
     'auth:sanctum',
 ])->group(function (): void {
     Route::get('/cart', MemberCartController::class)->middleware('cache.headers:private;no_store');
+    Route::post('/cart/merge', [MemberCartController::class, 'merge'])->middleware('cache.headers:private;no_store');
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [ProfileController::class, 'show']);
     Route::patch('/me', [ProfileController::class, 'update']);
