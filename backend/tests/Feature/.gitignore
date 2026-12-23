@@ -1,2 +1,14 @@
 *
+!ApiHealthTest.php
+!UserSecurityTest.php
+!AuthenticationTest.php
+!AuthorizationTest.php
+!CategoryValidationTest.php
+!CatalogApiTest.php
+!CatalogValidationTest.php
+!AdminUserApiTest.php
 !.gitignore
+!MemberCartTest.php
+!CheckoutValidationTest.php
+!OrderCodeTest.php
+!CheckoutStockTest.php
