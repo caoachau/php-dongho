@@ -8,3 +8,4 @@
 !CatalogValidationTest.php
 !AdminUserApiTest.php
 !.gitignore
+!MemberCartTest.php
